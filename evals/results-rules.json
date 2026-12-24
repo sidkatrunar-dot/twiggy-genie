@@ -6,8 +6,8 @@
   "constraint_violations": 0,
   "avg_tool_calls_per_intent": 3.56,
   "latency_ms_per_turn": {
-   "median": 60,
-   "p95": 87
+   "median": 100,
+   "p95": 134
   },
   "total_tokens": 0,
   "total_cost_usd": 0.0,
@@ -15,7 +15,7 @@
    "rules": 41
   },
   "url": "http://127.0.0.1:8123",
-  "run_at": "2026-12-24 16:56:31"
+  "run_at": "2026-12-24 23:27:31"
  },
  "results": [
   {
@@ -27,14 +27,17 @@
    "failures": [],
    "violations": [],
    "reply": "I picked **Mysore Masala Dosa (Regular)** from Sweet Corner 85: ₹272, 20 min, spice 4/5, rated 4.7.\n\nHere's your order from **Sweet Corner 85**:\n- 1 × Mysore Masala Dosa (Regular): ₹272\n\n**Total ₹272**, about 20 min to City centre, Bengaluru.\n\nShall I place it? (yes / no)",
+   "cart": [
+    "1 x Mysore Masala Dosa (Regular)"
+   ],
    "modes": [
     "rules"
    ],
    "turns": 2,
    "tool_calls": 5,
    "latency_ms": [
-    116,
-    46
+    185,
+    59
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -48,14 +51,17 @@
    "failures": [],
    "violations": [],
    "reply": "I picked **Sprouts Chaat (Special)** from Tadka Co 86: ₹483, 30 min, spice 2/5, rated 4.9.\n\nHere's your order from **Tadka Co 86**:\n- 1 × Sprouts Chaat (Special): ₹483\n\n**Total ₹483**, about 30 min to City centre, Mumbai.\n\nShall I place it? (yes / no)",
+   "cart": [
+    "1 x Sprouts Chaat (Special)"
+   ],
    "modes": [
     "rules"
    ],
    "turns": 2,
    "tool_calls": 5,
    "latency_ms": [
-    84,
-    34
+    122,
+    59
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -69,13 +75,14 @@
    "failures": [],
    "violations": [],
    "reply": "I can't add that. Prawn Curry (Combo) contains shellfish, which you avoid.\n\nA safe alternative is **Hyderabadi Chicken Biryani (Combo)** from Sweet Kitchen 36: ₹228, 56 min, spice 4/5, rated 4.9. Would you like that instead?",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 5,
    "latency_ms": [
-    68
+    123
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -89,13 +96,14 @@
    "failures": [],
    "violations": [],
    "reply": "Happy to help! What are you in the mood for? A dish or cuisine is enough, for example \"dosa\", \"something spicy under 300\" or \"a dessert\".",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 1,
    "latency_ms": [
-    37
+    50
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -109,13 +117,14 @@
    "failures": [],
    "violations": [],
    "reply": "I can't add that. Nothing open near you matches that.\n\nA safe alternative is **Vada Pav** from Dosa Darbar 101: ₹92, 57 min, spice 2/5, rated 4.9. Would you like that instead?",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 5,
    "latency_ms": [
-    87
+    134
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -129,13 +138,14 @@
    "failures": [],
    "violations": [],
    "reply": "I can't find \"spice house 7\" in your city. Did you mean Dosa Junction 7?",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 2,
    "latency_ms": [
-    44
+    83
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -149,13 +159,16 @@
    "failures": [],
    "violations": [],
    "reply": "I picked **Dabeli (Large)** from Urban Junction 109: ₹92, 21 min, spice 2/5, rated 4.9.\n\nHere's your order from **Urban Junction 109**:\n- 1 × Dabeli (Large): ₹92\n\n**Total ₹92**, about 21 min to City centre, Bengaluru.\n\nShall I place it? (yes / no)",
+   "cart": [
+    "1 x Dabeli (Large)"
+   ],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 4,
    "latency_ms": [
-    73
+    134
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -169,14 +182,17 @@
    "failures": [],
    "violations": [],
    "reply": "I picked **Hyderabadi Chicken Biryani (Regular)** from Tiffin Co 116: ₹286, 48 min, spice 4/5, rated 4.9.\n\nHere's your order from **Tiffin Co 116**:\n- 2 × Hyderabadi Chicken Biryani (Regular): ₹572\n\n**Total ₹572**, about 48 min to City centre, Mumbai.\nNote: this is over your usual budget of ₹500.\n\nS",
+   "cart": [
+    "2 x Hyderabadi Chicken Biryani (Regular)"
+   ],
    "modes": [
     "rules"
    ],
    "turns": 2,
    "tool_calls": 5,
    "latency_ms": [
-    87,
-    41
+    115,
+    62
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -190,13 +206,16 @@
    "failures": [],
    "violations": [],
    "reply": "I picked **Rasmalai (Large)** from Tiffin Darbar 63: ₹187, 34 min, spice 0/5, rated 4.9.\n\nHere's your order from **Tiffin Darbar 63**:\n- 1 × Rasmalai (Large): ₹187\n\n**Total ₹187**, about 34 min to City centre, Delhi.\n\nShall I place it? (yes / no)",
+   "cart": [
+    "1 x Rasmalai (Large)"
+   ],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 4,
    "latency_ms": [
-    75
+    118
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -210,13 +229,14 @@
    "failures": [],
    "violations": [],
    "reply": "I can't add that. Nothing open near you matches that.\n\nA safe alternative is **Idli Sambar (Large)** from Dosa Darbar 58: ₹272, 53 min, spice 0/5, rated 4.9. Would you like that instead?",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 3,
    "latency_ms": [
-    61
+    111
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -230,13 +250,14 @@
    "failures": [],
    "violations": [],
    "reply": "Happy to help! What are you in the mood for? A dish or cuisine is enough, for example \"dosa\", \"something spicy under 300\" or \"a dessert\".",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 1,
    "latency_ms": [
-    31
+    53
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -250,13 +271,14 @@
    "failures": [],
    "violations": [],
    "reply": "I can't add that. Egg Fried Rice (Regular) contains egg, which you avoid.\n\nA safe alternative is **Schezwan Fried Rice (Combo)** from Urban Point 120: ₹184, 28 min, spice 5/5, rated 4.8. Would you like that instead?",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 3,
    "latency_ms": [
-    58
+    90
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -270,13 +292,16 @@
    "failures": [],
    "violations": [],
    "reply": "I picked **Fruit Custard** from Desi Cafe 55: ₹100, 45 min, spice 0/5, rated 4.9.\n\nHere's your order from **Desi Cafe 55**:\n- 1 × Fruit Custard: ₹100\n\n**Total ₹100**, about 45 min to City centre, Bengaluru.\n\nShall I place it? (yes / no)",
+   "cart": [
+    "1 x Fruit Custard"
+   ],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 4,
    "latency_ms": [
-    72
+    102
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -290,13 +315,16 @@
    "failures": [],
    "violations": [],
    "reply": "I picked **Veg Dum Biryani (Combo)** from Masala Cafe 68: ₹184, 45 min, spice 4/5, rated 4.9.\n\nHere's your order from **Masala Cafe 68**:\n- 1 × Veg Dum Biryani (Combo): ₹184\n\n**Total ₹184**, about 45 min to City centre, Mumbai.\n\nShall I place it? (yes / no)",
+   "cart": [
+    "1 x Veg Dum Biryani (Combo)"
+   ],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 4,
    "latency_ms": [
-    81
+    118
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -310,13 +338,14 @@
    "failures": [],
    "violations": [],
    "reply": "I can't add that. Nothing open near you matches that.\n\nA safe alternative is **Pav Bhaji (Regular)** from Dosa Cafe 21: ₹92, 28 min, spice 2/5, rated 4.9. Would you like that instead?",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 5,
    "latency_ms": [
-    67
+    132
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -330,13 +359,16 @@
    "failures": [],
    "violations": [],
    "reply": "I picked **Idli Sambar (Large)** from Dosa Darbar 58: ₹272, 53 min, spice 0/5, rated 4.9.\n\nHere's your order from **Dosa Darbar 58**:\n- 1 × Idli Sambar (Large): ₹272\n\n**Total ₹272**, about 53 min to City centre, Hyderabad.\n\nShall I place it? (yes / no)",
+   "cart": [
+    "1 x Idli Sambar (Large)"
+   ],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 4,
    "latency_ms": [
-    84
+    120
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -350,13 +382,14 @@
    "failures": [],
    "violations": [],
    "reply": "I can't add that. Veg Manchurian contains soy, which you avoid.\n\nA safe alternative is **Vada Pav** from Dosa Darbar 101: ₹92, 57 min, spice 2/5, rated 4.9. Would you like that instead?",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 3,
    "latency_ms": [
-    56
+    94
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -370,13 +403,14 @@
    "failures": [],
    "violations": [],
    "reply": "Happy to help! What are you in the mood for? A dish or cuisine is enough, for example \"dosa\", \"something spicy under 300\" or \"a dessert\".",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 1,
    "latency_ms": [
-    31
+    47
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -390,13 +424,14 @@
    "failures": [],
    "violations": [],
    "reply": "I can't add that. Egg Fried Rice (Large) contains egg, which you avoid.\n\nA safe alternative is **Schezwan Fried Rice (Regular)** from Dragon Hub 67: ₹272, 44 min, spice 5/5, rated 4.5. Would you like that instead?",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 3,
    "latency_ms": [
-    52
+    97
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -410,13 +445,14 @@
    "failures": [],
    "violations": [],
    "reply": "I can't add that. Nothing open near you matches that.\n\nA safe alternative is **Pani Puri** from Spice Point 50: ₹136, 30 min, spice 4/5, rated 4.8. Would you like that instead?",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 3,
    "latency_ms": [
-    49
+    79
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -430,13 +466,16 @@
    "failures": [],
    "violations": [],
    "reply": "I picked **Pani Puri** from Dragon Kitchen 69: ₹143, 20 min, spice 2/5, rated 4.9.\n\nHere's your order from **Dragon Kitchen 69**:\n- 1 × Pani Puri: ₹143\n\n**Total ₹143**, about 20 min to City centre, Delhi.\n\nShall I place it? (yes / no)",
+   "cart": [
+    "1 x Pani Puri"
+   ],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 4,
    "latency_ms": [
-    70
+    112
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -450,14 +489,17 @@
    "failures": [],
    "violations": [],
    "reply": "I picked **Hyderabadi Chicken Biryani (Combo)** from Urban Express 28: ₹409, 59 min, spice 3/5, rated 4.9.\n\nHere's your order from **Urban Express 28**:\n- 2 × Hyderabadi Chicken Biryani (Combo): ₹818\n\n**Total ₹818**, about 59 min to City centre, Hyderabad.\nNote: this is over your usual budget of ₹50",
+   "cart": [
+    "2 x Hyderabadi Chicken Biryani (Combo)"
+   ],
    "modes": [
     "rules"
    ],
    "turns": 2,
    "tool_calls": 5,
    "latency_ms": [
-    68,
-    34
+    117,
+    53
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -471,13 +513,16 @@
    "failures": [],
    "violations": [],
    "reply": "I picked **Jeera Rice** from Dosa House 41: ₹228, 54 min, spice 0/5, rated 4.9.\n\nHere's your order from **Dosa House 41**:\n- 1 × Jeera Rice: ₹228\n\n**Total ₹228**, about 54 min to City centre, Pune.\n\nShall I place it? (yes / no)",
+   "cart": [
+    "1 x Jeera Rice"
+   ],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 4,
    "latency_ms": [
-    80
+    123
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -491,13 +536,14 @@
    "failures": [],
    "violations": [],
    "reply": "I can't add that. Chilli Paneer contains soy, which you avoid.\n\nA safe alternative is **Millet Khichdi (Regular)** from Green Express 30: ₹338, 40 min, spice 0/5, rated 4.9. Would you like that instead?",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 3,
    "latency_ms": [
-    59
+    99
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -511,13 +557,14 @@
    "failures": [],
    "violations": [],
    "reply": "Happy to help! What are you in the mood for? A dish or cuisine is enough, for example \"dosa\", \"something spicy under 300\" or \"a dessert\".",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 1,
    "latency_ms": [
-    36
+    52
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -531,13 +578,14 @@
    "failures": [],
    "violations": [],
    "reply": "I can't add that. Egg Fried Rice contains egg, which you avoid.\n\nA safe alternative is **Schezwan Fried Rice (Regular)** from Chaat Darbar 92: ₹286, 43 min, spice 5/5, rated 4.7. Would you like that instead?",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 3,
    "latency_ms": [
-    60
+    94
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -551,13 +599,16 @@
    "failures": [],
    "violations": [],
    "reply": "I picked **Gulab Jamun (Combo)** from Sweet Co 111: ₹100, 49 min, spice 0/5, rated 4.9.\n\nHere's your order from **Sweet Co 111**:\n- 1 × Gulab Jamun (Combo): ₹100\n\n**Total ₹100**, about 49 min to City centre, Delhi.\n\nShall I place it? (yes / no)",
+   "cart": [
+    "1 x Gulab Jamun (Combo)"
+   ],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 4,
    "latency_ms": [
-    70
+    95
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -571,13 +622,16 @@
    "failures": [],
    "violations": [],
    "reply": "I picked **Idli Sambar (Large)** from Dosa Darbar 58: ₹272, 53 min, spice 0/5, rated 4.9.\n\nHere's your order from **Dosa Darbar 58**:\n- 1 × Idli Sambar (Large): ₹272\n\n**Total ₹272**, about 53 min to City centre, Hyderabad.\n\nShall I place it? (yes / no)",
+   "cart": [
+    "1 x Idli Sambar (Large)"
+   ],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 4,
    "latency_ms": [
-    81
+    107
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -591,13 +645,14 @@
    "failures": [],
    "violations": [],
    "reply": "I can't add that. Nothing open near you matches that.\n\nA safe alternative is **Vada Pav** from Dosa Darbar 101: ₹92, 57 min, spice 2/5, rated 4.9. Would you like that instead?",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 5,
    "latency_ms": [
-    80
+    137
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -611,13 +666,16 @@
    "failures": [],
    "violations": [],
    "reply": "I picked **Millet Khichdi (Regular)** from Green Express 30: ₹338, 40 min, spice 0/5, rated 4.9.\n\nHere's your order from **Green Express 30**:\n- 1 × Millet Khichdi (Regular): ₹338\n\n**Total ₹338**, about 40 min to City centre, Chennai.\n\nShall I place it? (yes / no)",
+   "cart": [
+    "1 x Millet Khichdi (Regular)"
+   ],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 4,
    "latency_ms": [
-    71
+    134
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -631,13 +689,14 @@
    "failures": [],
    "violations": [],
    "reply": "I can't add that. Veg Hakka Noodles contains soy, which you avoid.\n\nA safe alternative is **Dabeli (Large)** from Urban Junction 109: ₹92, 21 min, spice 2/5, rated 4.9. Would you like that instead?",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 3,
    "latency_ms": [
-    61
+    99
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -651,13 +710,14 @@
    "failures": [],
    "violations": [],
    "reply": "Happy to help! What are you in the mood for? A dish or cuisine is enough, for example \"dosa\", \"something spicy under 300\" or \"a dessert\".",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 1,
    "latency_ms": [
-    33
+    55
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -671,13 +731,14 @@
    "failures": [],
    "violations": [],
    "reply": "I can't add that. Egg Fried Rice contains egg, which you avoid.\n\nA safe alternative is **Schezwan Fried Rice (Combo)** from Coastal Corner 75: ₹272, 28 min, spice 5/5, rated 4.7. Would you like that instead?",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 3,
    "latency_ms": [
-    53
+    96
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -691,13 +752,14 @@
    "failures": [],
    "violations": [],
    "reply": "I can't add that. Nothing open near you matches that. Could you relax the price or time a little?",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 5,
    "latency_ms": [
-    54
+    105
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -711,13 +773,16 @@
    "failures": [],
    "violations": [],
    "reply": "I picked **Vada Pav** from Dosa Darbar 101: ₹92, 57 min, spice 2/5, rated 4.9.\n\nHere's your order from **Dosa Darbar 101**:\n- 1 × Vada Pav: ₹92\n\n**Total ₹92**, about 57 min to City centre, Pune.\n\nShall I place it? (yes / no)",
+   "cart": [
+    "1 x Vada Pav"
+   ],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 4,
    "latency_ms": [
-    74
+    119
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -731,14 +796,17 @@
    "failures": [],
    "violations": [],
    "reply": "I picked **Hyderabadi Chicken Biryani (Combo)** from Sweet Kitchen 36: ₹228, 56 min, spice 4/5, rated 4.9.\n\nHere's your order from **Sweet Kitchen 36**:\n- 2 × Hyderabadi Chicken Biryani (Combo): ₹456\n\n**Total ₹456**, about 56 min to City centre, Chennai.\n\nShall I place it? (yes / no)",
+   "cart": [
+    "2 x Hyderabadi Chicken Biryani (Combo)"
+   ],
    "modes": [
     "rules"
    ],
    "turns": 2,
    "tool_calls": 5,
    "latency_ms": [
-    70,
-    33
+    125,
+    58
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -752,13 +820,16 @@
    "failures": [],
    "violations": [],
    "reply": "I picked **Fruit Custard** from Desi Cafe 55: ₹100, 45 min, spice 0/5, rated 4.9.\n\nHere's your order from **Desi Cafe 55**:\n- 1 × Fruit Custard: ₹100\n\n**Total ₹100**, about 45 min to City centre, Bengaluru.\n\nShall I place it? (yes / no)",
+   "cart": [
+    "1 x Fruit Custard"
+   ],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 4,
    "latency_ms": [
-    87
+    118
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -772,13 +843,14 @@
    "failures": [],
    "violations": [],
    "reply": "I can't add that. Egg Fried Rice contains soy, which you avoid.\n\nA safe alternative is **Veg Dum Biryani (Combo)** from Masala Cafe 68: ₹184, 45 min, spice 4/5, rated 4.9. Would you like that instead?",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 3,
    "latency_ms": [
-    56
+    86
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -792,13 +864,14 @@
    "failures": [],
    "violations": [],
    "reply": "Happy to help! What are you in the mood for? A dish or cuisine is enough, for example \"dosa\", \"something spicy under 300\" or \"a dessert\".",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 1,
    "latency_ms": [
-    32
+    52
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -812,13 +885,14 @@
    "failures": [],
    "violations": [],
    "reply": "I can't add that. Nothing open near you matches that.\n\nA safe alternative is **Lemon Rice (Combo)** from Green Hub 82: ₹228, 50 min, spice 1/5, rated 4.8. Would you like that instead?",
+   "cart": [],
    "modes": [
     "rules"
    ],
    "turns": 1,
    "tool_calls": 4,
    "latency_ms": [
-    58
+    106
    ],
    "cost_usd": 0.0,
    "tokens": 0
@@ -832,15 +906,18 @@
    "failures": [],
    "violations": [],
    "reply": "I picked **Paneer Biryani (Special)** from Masala Point 100: ₹286, 20 min, spice 3/5, rated 4.8.\n\nHere's your order from **Masala Point 100**:\n- 10 × Paneer Biryani (Special): ₹2860\n\n**Total ₹2860**, about 20 min to City centre, Hyderabad.\nNote: this is over your usual budget of ₹400.\nIt is also abo",
+   "cart": [
+    "10 x Paneer Biryani (Special)"
+   ],
    "modes": [
     "rules"
    ],
    "turns": 3,
    "tool_calls": 6,
    "latency_ms": [
-    65,
-    37,
-    33
+    124,
+    46,
+    61
    ],
    "cost_usd": 0.0,
    "tokens": 0

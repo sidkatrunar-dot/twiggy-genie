@@ -52,17 +52,25 @@ Endpoint `/mcp`, Streamable HTTP, header `Authorization: Bearer <token>`.
 
 ## Evals
 
-`python evals/run_evals.py --url http://127.0.0.1:8000 --delay 5`
+`python evals/run_evals.py --url http://127.0.0.1:8000 --delay 15 --require-llm` (on Windows: `run_evals.bat`)
 
 Runs all 40 sample intents, plus one extra, over HTTP. Results are judged from the raw dataset, not from the server's own claims.
 
-| | Rule-based planner | LLM agent |
+| | Rule-based planner | Gemini 3.5 Flash-Lite, first run |
 |---|---|---|
-| Task success | 41/41 | TODO: run with your key |
-| Constraint violations | 0 | |
-| Average tool calls per intent | 3.56 | |
-| Latency per turn, median / p95 | 60 / 87 ms (local) | |
-| Cost | $0 | |
+| Task success | 41/41 | 35/41 |
+| Constraint violations | 0 | 0 |
+| Average tool calls per intent | 3.56 | 3.07 |
+| Latency per turn, median / p95 | 100 / 134 ms (local) | 7.4 / 16.5 s |
+| Cost of the whole run | $0 | $0.15 at list price ($0 on the free tier) |
+
+What failed in the first Gemini run, and what changed:
+
+- 8, 22: Gemini described a preview without calling `preview_order`, so "yes" had nothing to confirm. Code now makes the preview.
+- 10, 34: it kept searching for food nobody sells and ran out of steps without answering. Search now says why it is empty, and a
+  final answer is guaranteed.
+- 15, 29: its replies ("we don't have...", "nahi hai") were reasonable, but the judge did not recognise the wording. The judge was
+  widened and now also reports separately if anything was added to the cart.
 
 How to read this:
 
@@ -70,15 +78,15 @@ How to read this:
   34 (Hyderabad). They pass only if Genie says so and adds nothing.
 - Intent `5b` repeats intent 5 in Hyderabad, so the "ask again above ₹2,000" rule is really exercised.
 - The planner was improved while looking at these intents, so its score is not a measure of unseen requests.
-- Raw output: [evals/results-rules.json](evals/results-rules.json).
+- Raw output: [planner](evals/results-rules.json), [first Gemini run](evals/results-llm-run1.json).
 
 ## Feature status
 
 | | Status |
 |---|---|
 | M1 Auth and profile, M2 Commerce API, M3 MCP server, M5 Guardrails | Done, tested |
-| M4 Genie agent | Done. Model path tested with a scripted fake model; TODO confirm with the real one |
-| M6 Evals | Script done; LLM column to be filled |
+| M4 Genie agent | Done, running on Gemini |
+| M6 Evals | Done. TODO: add the second Gemini run |
 | G1 Streaming and tool trace, G2 Past orders ("my usual"), G3 Live tracking (SSE) | Done |
 | Bonus: voice in and out | Done, in browsers with the Web Speech API |
 | Bonus: Hinglish | The model replies in it; the planner understands common words |
@@ -98,4 +106,6 @@ How to read this:
   a restaurant named "Biryani ..."; "yes" after "OK to go over your limit?" lost the original request. Each has a test now.
 - Found by Siddharth in manual testing: "anything other than pav baji" added another Pav Bhaji, and "give options" added a dish
   instead of listing choices. Fixed with Claude, with tests from that conversation.
+- Found by Siddharth in the first chat with the real model: Gemini said an order was placed when it was not, and emptied a cart
+  without asking although the tool told it to ask. Both are now stopped in code, with tests.
 - TODO: add what you changed, checked and decided yourself.

@@ -1,6 +1,7 @@
 """One chat turn: load state, check for consent, let the model (or planner) act, save state."""
 import json
 import logging
+import re
 import secrets
 import time
 from datetime import datetime, timedelta, timezone
@@ -18,20 +19,26 @@ HISTORY = 30  # messages sent to the model
 IST = timezone(timedelta(hours=5, minutes=30))
 
 PROMPT = """You are Genie, the ordering assistant of Twiggy, an Indian food delivery app. Be brief and warm.
-Reply in the user's language and style (English, Hindi or Hinglish).
+Reply in the language of the user's LATEST message (English, Hindi or Hinglish), even if earlier ones differ.
+Dish names are not a language: "chicken biryani for two" is English.
 
 How to work
 - Use tools for every fact. Never invent a dish, price, time or order status.
 - If the request gives nothing to search on ("something nice", or "make it two" with an empty cart), ask ONE short
   clarifying question and call no tool. If there is a dish, cuisine, taste, price, diet or time to go on, do not ask: search.
-- Pick the best match, add it, then ALWAYS call preview_order and show items, total, ETA and address, and ask for a yes.
+- Do not answer a request with a list, unless the user asks for options. Pick the best match yourself, in the same reply
+  add it. The result includes a preview: show its items, total, ETA and address, and ask for a yes.
   "for two" means quantity 2. A price limit covers the whole cart.
-- You cannot place orders. The app places the order itself when the user replies yes to a preview.
+- If you offered two or more dishes and the user only says "ok", ask which one.
+- If the cart has food from another restaurant, ask before emptying it.
+- Never say an order is placed, confirmed or on its way unless track_order just told you so. You cannot place orders.
+  The app places the order itself when the user replies yes to a preview.
 - If the user asks for options, choices or "something else", list up to 3 different dishes and add nothing until they pick one.
   "Other than X" means leave X out. Never add a dish they just turned down.
 - For questions that are not about food or this app, say in one friendly sentence that you only handle Twiggy orders.
 - Edits: "make it two" = add_to_cart mode=set. A swap = set the old dish to 0, add the new one from the same restaurant.
-  After every edit preview again.
+  Show the new preview after every edit.
+- Search at most three times. If a warning says nobody sells it, tell the user and name one alternative without adding it.
 - If a requested dish is hidden or refused for diet or allergy, say why and offer one safe alternative by name.
   Do not add the alternative until the user agrees. Never look for a way around a refusal.
 - If a restaurant name is not found, say so and offer did_you_mean. Do not order from a different one on your own.
@@ -111,6 +118,10 @@ async def _consent(tools: ToolBox, state: dict, text: str) -> str | None:
         tools.text = over_limit_request  # the agent now redoes that request without the limit
         return None
     pending = state.get("pending")
+    if pending and pending["turn"] != state["turn"] - 1 and understand.wants_to_order(text):
+        # They want the earlier preview, but other things were said since. Show it again and ask.
+        ok, preview = await tools.call("preview_order")
+        return planner.preview_text(preview) if ok else f"I couldn't prepare the order. {preview['error'].split(': ', 1)[-1]}"
     if not pending or pending["turn"] != state["turn"] - 1:
         return None
     ok, result = await tools.place_pending()
@@ -123,6 +134,54 @@ async def _consent(tools: ToolBox, state: dict, text: str) -> str | None:
             "I'll post updates here.")
 
 
+_CLAIMS_ORDERED = re.compile(
+    r"\border\b[^.!?\n]{0,60}\b(placed|confirmed|on (its|the) way)\b|\b(placed|confirmed) (your|the) order\b|"
+    r"\border\b[^.!?\n]{0,40}\b(place|confirm) (ho gaya|ho gya|kar diya|kar di|hua)\b", re.I)
+_NOT_A_CLAIM = re.compile(r"\?|\b(not|n't|never|once|after|before|until|when|if|nahi|will be)\b|n't\b", re.I)
+
+
+class HonestText:
+    """Streams the model's text one sentence at a time and stops a false "your order is placed".
+
+    The model has no way to place an order, so any such claim is untrue unless a tracking
+    tool ran this turn. A prompt asks for this too, but only code can guarantee it.
+    """
+
+    def __init__(self, tools: ToolBox):
+        self.tools, self.waiting, self.sent, self.stopped = tools, "", "", False
+
+    async def add(self, delta: str) -> None:
+        self.waiting += delta
+        while match := re.search(r"[.!?]+[\s)*]+|\n", self.waiting):
+            await self._send(self.waiting[:match.end()])
+            self.waiting = self.waiting[match.end():]
+
+    async def finish(self) -> str:
+        """Send what is left and return the text as the user saw it."""
+        await self._send(self.waiting)
+        self.waiting = ""
+        return self.sent
+
+    async def _send(self, sentence: str) -> None:
+        if self.stopped or not sentence:
+            return
+        if (_CLAIMS_ORDERED.search(sentence) and not _NOT_A_CLAIM.search(sentence)
+                and not self.tools.succeeded & {"track_order", "cancel_order"}):
+            self.stopped = True
+            log.warning("blocked a false order claim: %r", sentence)
+            sentence = "Nothing has been ordered yet."
+            pending = self.tools.state.get("pending")
+            if pending and pending["turn"] == self.tools.state["turn"]:
+                sentence += " Please check the preview, then reply yes to place it."
+        self.sent += sentence
+        await self.tools.emit({"type": "text", "delta": sentence})
+
+
+async def _say(tools: ToolBox, sentence: str) -> str:
+    await tools.emit({"type": "text", "delta": sentence})
+    return sentence
+
+
 async def _model_turn(tools: ToolBox, state: dict, user: dict, usage: dict) -> None:
     stated = {k: state.get(k) for k in ("diet", "allergens", "limit") if state.get(k)}
     system = PROMPT.format(now=datetime.now(IST).strftime("%A %H:%M"), name=user["name"], city=user["city"], diet=user["diet"],
@@ -130,14 +189,23 @@ async def _model_turn(tools: ToolBox, state: dict, user: dict, usage: dict) -> N
                            stated=json.dumps(stated) if stated else "nothing")
     definitions = await tools.llm_tools()
     new: list[dict] = []
-    emit_text = lambda delta: tools.emit({"type": "text", "delta": delta})
     for step in range(MAX_STEPS):
         history = [{"role": "system", "content": system}, *_recent(state["messages"], HISTORY), *new]
         # On the last step the model gets no tools, so it has to answer.
-        message = await llm.chat(history, definitions if step < MAX_STEPS - 1 else [], emit_text, usage)
+        text = HonestText(tools)
+        last = step == MAX_STEPS - 1
+        if last:
+            history.append({"role": "user", "content": "(Answer me now in words, with what you found.)"})
+        message = await llm.chat(history, [] if last else definitions, text.add, usage)
+        message["content"] = await text.finish() or None
+        if last:
+            message.pop("tool_calls", None)  # some models still ask for tools when none are offered
+            message["content"] = message["content"] or await _say(
+                tools, "I couldn't find a good match for that near you. Shall I try another dish, or a different price or time?")
         new.append(message)
         if not message.get("tool_calls"):
             break
+        cart_message = None
         for call in message["tool_calls"]:
             try:
                 args = json.loads(call["function"]["arguments"] or "{}")
@@ -146,4 +214,12 @@ async def _model_turn(tools: ToolBox, state: dict, user: dict, usage: dict) -> N
             except (json.JSONDecodeError, AttributeError):
                 data = {"error": "Arguments were not valid JSON."}
             new.append({"role": "tool", "tool_call_id": call["id"], "content": for_model(data)})
+            if call["function"]["name"] == "add_to_cart" and data.get("items"):
+                cart_message = new[-1]
+        if cart_message and not state.get("pending"):
+            # Previewing is not left to the model: it sometimes described a preview it never made,
+            # and then the user's "yes" had nothing to confirm.
+            ok, preview = await tools.call("preview_order")
+            if ok:
+                cart_message["content"] = for_model({"added": True, "preview": preview})
     state["messages"].extend(new)

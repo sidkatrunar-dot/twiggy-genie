@@ -1,4 +1,5 @@
 """The model path, against a scripted fake model that misbehaves on purpose."""
+import asyncio
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -78,3 +79,82 @@ def test_model_cannot_drop_limits_the_user_stated(user, fake_llm):
 def test_falls_back_when_the_model_is_down(user, fake_llm):
     fake_llm[0].extend([429, 429])
     assert "Shall I place it" in user(diet="veg", city="Bengaluru").say("masala dosa")[0]
+
+
+def test_key_check_never_shows_the_key(fake_llm, monkeypatch):
+    from app.agent.check import check
+    replies, _ = fake_llm
+    replies += ["ready", 400]
+    assert "key works" in asyncio.run(check())
+    monkeypatch.setattr(config, "LLM_API_KEY", "HTTP")  # a word that is in the error text
+    result = asyncio.run(check())
+    assert "did NOT work" in result and "HTTP" not in result and "***" in result
+
+
+def test_false_order_claims_never_reach_the_user(user, fake_llm):
+    replies, _ = fake_llm
+    u = user(diet="nonveg", city="Bengaluru")
+    replies += [("add_to_cart", {"dish_id": "D0001"}), ("preview_order", {}), "Great choice! Your order has been placed! It is on its way."]
+    text, _ = u.say("dosa please")
+    assert text.startswith("Great choice!") and "Nothing has been ordered yet" in text
+    assert "has been placed" not in text and "on its way" not in text and u.get("/api/orders").json() == []
+
+
+@pytest.mark.parametrize("text,claim", [
+    ("Your order has been placed!", True), ("I have placed your order.", True), ("Aapka order place ho gaya hai.", True),
+    ("Your order isn't placed yet.", False), ("Would you like to place this order?", False), ("Once the order is placed I will tell you.", False),
+    ("Order place kar dein?", False), ("Your order is not confirmed.", False)])
+def test_spots_order_claims(text, claim):
+    from app.agent.genie import _CLAIMS_ORDERED, _NOT_A_CLAIM
+    assert bool(_CLAIMS_ORDERED.search(text) and not _NOT_A_CLAIM.search(text)) is claim
+
+
+def test_order_it_after_a_detour_previews_again(user, fake_llm):
+    replies, _ = fake_llm
+    u = user(diet="nonveg", city="Bengaluru")
+    replies += [("add_to_cart", {"dish_id": "D0001"}), ("preview_order", {}), "Shall I place it?"]
+    u.say("dosa please")
+    replies += ["I only handle food orders."]
+    u.say("who won the cricket world cup?")
+    text, tools = u.say("ok, order it")
+    assert tools == ["preview_order"] and "Shall I place it" in text and u.get("/api/orders").json() == []
+    assert u.say("yes")[1] == ["place_order"] and len(u.get("/api/orders").json()) == 1
+
+
+def test_model_cannot_empty_the_cart_without_asking(user, fake_llm):
+    replies, _ = fake_llm
+    u = user(diet="nonveg", city="Bengaluru")
+    other = next(r for r in u.get("/api/restaurants", query="biryani", limit=10).json()["restaurants"]
+                 + u.get("/api/restaurants", limit=10).json()["restaurants"] if r["restaurant_id"] != "R001")
+    dish = other["dishes"][0]["dish_id"]
+    u.tool("add_to_cart", dish_id="D0001")
+    first_place = u.get("/api/cart").json()["restaurant_name"]
+    assert first_place in u.tool("add_to_cart", dish_id=dish)[1]  # so the model need not guess the name
+    in_cart = lambda: [i["dish_id"] for i in u.get("/api/cart").json()["items"]]
+    replies += [("add_to_cart", {"dish_id": dish, "replace_cart": True}), "Your cart has other food. Shall I empty it?"]
+    u.say("something else please")
+    assert in_cart() == ["D0001"]
+    replies += [("add_to_cart", {"dish_id": dish, "replace_cart": True}), "Done."]
+    u.say("yes")
+    assert in_cart() == [dish]
+
+
+def test_cart_is_previewed_even_if_the_model_forgets(user, fake_llm):
+    replies, _ = fake_llm
+    u = user(diet="nonveg", city="Bengaluru")
+    replies += [("add_to_cart", {"dish_id": "D0001"}), "Total Rs 343. Shall I place it?"]
+    assert u.say("dosa please")[1] == ["add_to_cart", "preview_order"]
+    assert u.say("yes")[1] == ["place_order"] and len(u.get("/api/orders").json()) == 1
+
+
+def test_model_that_never_stops_searching_still_answers(user, fake_llm):
+    replies, _ = fake_llm
+    replies += [("search_restaurants", {"query": "sushi"})] * 8
+    text, tools = user(diet="veg", city="Hyderabad").say("sushi")
+    assert "couldn't find" in text and len(tools) == 7
+
+
+def test_search_explains_an_empty_result(user):
+    search = lambda **args: user(diet="nonveg", city="Hyderabad", budget=500).tool("search_restaurants", **args)[1]["warnings"]
+    assert "at any price" in search(cuisine="Desserts")[0]
+    assert "not within these filters" in search(query="biryani", max_price=20)[0]

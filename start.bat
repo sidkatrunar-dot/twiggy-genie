@@ -41,6 +41,8 @@ echo [3/4] Running the tests...
 ".venv\Scripts\python.exe" -m pytest -q >> "%LOG%" 2>&1 || goto failed
 echo       All tests passed.
 
+".venv\Scripts\python.exe" -m app.agent.check
+
 echo [4/4] Starting. Open http://localhost:8000 in your browser.
 echo       Keep this window open. Press Ctrl+C to stop.
 echo SETUP OK >> "%LOG%"

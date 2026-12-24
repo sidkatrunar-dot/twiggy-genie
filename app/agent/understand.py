@@ -72,5 +72,14 @@ def is_yes(text: str) -> bool:
     return len(text.split()) <= 8 and bool(_YES.search(text)) and not _NOT_YES.search(text)
 
 
+def wants_to_order(text: str) -> bool:
+    """Names the act of ordering ("ok, order it"), unlike a bare "ok" that may answer anything."""
+    return bool(re.search(r"\b(order it|order (this|that|now)|place (it|the order|my order|order)|confirm|checkout)\b", clean(text)))
+
+
+def wants_new_cart(text: str) -> bool:
+    return bool(re.search(r"\b(empty|clear|new cart|start over|replace (my|the) cart)\b", clean(text)))
+
+
 def wants_cancel(text: str) -> bool:
     return bool(re.search(r"\bcancel\b", clean(text)))

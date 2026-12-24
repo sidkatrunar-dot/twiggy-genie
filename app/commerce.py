@@ -128,6 +128,18 @@ def search(db: Database, user_id: str, query: str = "", cuisine: str | None = No
                for rid, ds in found.items()]
     matches.sort(key=lambda m: sort_key(m.dishes[0]))
 
+    warnings = _label_warnings(allergens)
+    if not matches and not hidden and (wanted or cuisine):
+        # Say why, so an agent stops retrying the same search with other words.
+        sold = [d for d in db.all("SELECT d.* FROM dishes d JOIN restaurants r ON r.id=d.restaurant_id "
+                                  "WHERE r.city=? AND r.is_open=1", (user["city"],))
+                if _matches(wanted, d, restaurants[d["restaurant_id"]])
+                and (not cuisine or _words(cuisine) == _words(restaurants[d["restaurant_id"]]["cuisine"]))]
+        what = " ".join(filter(None, [query, cuisine]))
+        warnings.append(f"It exists in {user['city']} but not within these filters. The cheapest is Rs {min(d['price'] for d in sold)}."
+                        if sold else f"No open restaurant in {user['city']} sells '{what}' at any price. "
+                                     "Tell the user; searching again will not help.")
+
     similar = []
     if not matches and not hidden and wanted:
         shared = lambda r: set(wanted) & set(_words(r["name"]))
@@ -138,7 +150,7 @@ def search(db: Database, user_id: str, query: str = "", cuisine: str | None = No
         similar = [f"{r['name']} ({r['id']})" for r in close[:3]]
     return SearchResult(
         restaurants=matches[:max(1, min(limit, 10))], total_dishes_matched=count, hidden_unsafe_dishes=hidden,
-        hidden_reasons=list(reasons)[:5], did_you_mean=similar, warnings=_label_warnings(allergens),
+        hidden_reasons=list(reasons)[:5], did_you_mean=similar, warnings=warnings,
         applied_filters={k: v for k, v in dict(
             city=user["city"], query=query, cuisine=cuisine, diets=diets, exclude_allergens=allergens,
             max_price=max_price, min_rating=min_rating, max_eta_minutes=max_eta_minutes, min_spice=min_spice,
@@ -215,7 +227,8 @@ def add_to_cart(db: Database, user_id: str, dish_id: str, quantity: int = 1, mod
     current = _cart_rows(db, user_id)
     if current and current[0]["restaurant_id"] != dish["restaurant_id"]:
         if not replace_cart:
-            raise RuleError("CART_CONFLICT", "The cart has items from another restaurant. Ask the user, then "
+            other = _get_restaurant(db, current[0]["restaurant_id"])["name"]
+            raise RuleError("CART_CONFLICT", f"The cart has items from {other}. Ask the user, then "
                                              "call again with replace_cart=true to start a new cart.")
         db.execute("DELETE FROM cart_items WHERE user_id=?", (user_id,))
         current = []

@@ -21,6 +21,7 @@ class ToolBox:
         self.client, self.state, self.text, self.emit = client, state, text, emit
         self.calls = 0
         self.changed = False       # did this turn modify anything?
+        self.succeeded: set[str] = set()  # tools that worked this turn
         self.turn_diet, sticky = understand.stated_diet(text)
         if sticky:
             state["diet"] = self.turn_diet
@@ -51,6 +52,10 @@ class ToolBox:
             diets = {args.get("diet"), self.state.get("diet"), self.turn_diet} - {None}
             if diets:
                 args["diet"] = "jain" if "jain" in diets else "veg" if "veg" in diets else "eggetarian"
+        # Emptying a cart needs the user's word: they asked for it, or we asked them last turn.
+        if args.get("replace_cart") and not (understand.wants_new_cart(self.text)
+                                             or self.state.get("conflict_turn") == self.state["turn"] - 1):
+            del args["replace_cart"]
         limit = self.state.get("limit")
         if name == "search_restaurants":
             if limit:
@@ -83,10 +88,14 @@ class ToolBox:
 
     async def _remember(self, name: str, ok: bool, data: dict) -> None:
         if not ok:
+            if "CART_CONFLICT" in data["error"]:
+                self.state["conflict_turn"] = self.state["turn"]
+                data["error"] += " Stop here and ask the user now."
             if "OVER_LIMIT" in data["error"]:
                 self.state["over_limit_request"] = self.text  # the next plain "yes" retries this without the limit
                 self.state["pending"] = None
             return
+        self.succeeded.add(name)
         if name in CART_CHANGING:
             self.changed = True
             self.state["pending"] = None                # an old preview no longer describes the cart

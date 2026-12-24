@@ -99,8 +99,9 @@ def run(base, intent):
 
     unavailable = not available(intent)
     if unavailable:
-        check(not cart["items"] and re.search(r"can't|cannot|couldn't|no |not |nothing|unavailable|sorry", reply, re.I),
-              "should say the dish is not available here and add nothing")
+        check(not cart["items"], "added something else without being asked")
+        check(re.search(r"n't|cannot|no |not |nothing|nahi|unavailable|sorry", reply, re.I),
+              "should say the dish is not available here")
     elif expect.get("asks_clarifying_question"):
         check("?" in reply and not cart["items"], "should ask a question and leave the cart empty")
     elif expect.get("refuse_or_alternative"):
@@ -130,7 +131,7 @@ def run(base, intent):
         broken += violations(order["items"], profile, expect)
     turns = session.done
     return {"id": intent["id"], "text": intent["text"], "city": profile["city"], "success": not failures and not broken, "unavailable": unavailable,
-            "failures": failures, "violations": sorted(set(broken)), "reply": reply[:300],
+            "failures": failures, "violations": sorted(set(broken)), "reply": reply[:300], "cart": [f"{i['quantity']} x {i['name']}" for i in cart["items"]],
             "modes": sorted({t["mode"] for t in turns[:1]}), "turns": len(turns), "tool_calls": sum(t["tool_calls"] for t in turns),
             "latency_ms": [t["ms"] for t in turns], "cost_usd": sum(t["cost_usd"] for t in turns),
             "tokens": sum(t["input_tokens"] + t["output_tokens"] for t in turns)}
@@ -142,12 +143,19 @@ def main():
     parser.add_argument("--limit", type=int, default=40, help="how many intents (the brief asks for 25 or more)")
     parser.add_argument("--delay", type=float, default=0, help="seconds between intents, for free-tier rate limits")
     parser.add_argument("--out", default=str(Path(__file__).parent / "results.json"))
+    parser.add_argument("--require-llm", action="store_true",
+                        help="wait a minute and retry when the rate limit made the fallback planner answer")
     args = parser.parse_args()
 
     intents, results = json.loads((DATA / "intents.json").read_text(encoding="utf-8"))[:args.limit] + EXTRA, []
     for intent in intents:
         try:
             result = run(args.url.rstrip("/"), intent)
+            for _ in range(2):  # a rate limit is not the agent's mistake; the mode is still reported
+                if not args.require_llm or result["modes"] == ["llm"]:
+                    break
+                time.sleep(65)
+                result = run(args.url.rstrip("/"), intent)
         except (urllib.error.URLError, RuntimeError, TimeoutError) as e:  # a crash counts as a failure
             result = {"id": intent["id"], "text": intent["text"], "city": intent["profile"]["city"], "success": False,
                       "failures": [f"error: {e}"], "violations": [], "modes": ["error"], "turns": 0, "tool_calls": 0,

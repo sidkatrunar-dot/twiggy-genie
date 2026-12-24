@@ -88,6 +88,9 @@ async def reply(tools: ToolBox) -> str:
     offer, names = tools.state.pop("offer", None), tools.state.pop("names", [])
     if offer and understand.is_yes(text):
         ok, result = await tools.call("add_to_cart", offer)
+        if not ok and "CART_CONFLICT" in result["error"]:
+            tools.state["offer"] = {**offer, "replace_cart": True}
+            return "Your cart has food from another restaurant. Shall I empty it and start with this?"
         return await _preview(tools, ok, result, "Done, added.")
     chosen = next((n for n in names if n.lower() in text), names[0] if names and understand.is_yes(text) else None)
     if chosen:

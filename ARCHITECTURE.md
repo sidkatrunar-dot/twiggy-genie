@@ -43,6 +43,8 @@ is unique, so one confirmation can never create two orders. See `app/schema.sql`
 | Allergen or diet break | `dish_problems` runs on add, preview and place. Callers can tighten limits, never relax them |
 | Order without consent | `place_order` needs a one-time, unexpired id tied to a hash of the cart and address |
 | Genie ordering by itself | The model is not given `place_order`. Code calls it, only on a plain yes right after a preview |
+| Genie claiming an order that does not exist | `HonestText` checks each sentence before it is streamed and stops the claim |
+| Model emptying the cart unasked | `replace_cart` is dropped unless the user asked, or was asked in the previous turn |
 | Expensive order | Above ₹2,000 the first id only buys a second question |
 | Injected restaurant text | Descriptions are never sent to any client; we generate our own. The address is not a tool parameter |
 | Double click or retry | The id is consumed by one atomic UPDATE |
