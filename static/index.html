@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Genie by Twiggy</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23f5b700'/><path d='M8 17h16a8 8 0 0 1-16 0zM16 7v6' stroke='%2314281d' stroke-width='3' fill='%2314281d'/></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main id="auth" hidden>
+  <section class="pitch">
+    <p class="brand">Twiggy</p>
+    <h1>Say what you're craving. Genie handles the rest.</h1>
+    <p>It knows your diet, your allergies and your budget, and never orders until you say yes.</p>
+  </section>
+  <form id="auth-form">
+    <h2 id="auth-title">Log in</h2>
+    <label>Email <input name="email" type="email" autocomplete="email" required></label>
+    <label>Password <input name="password" type="password" minlength="8" autocomplete="current-password" required></label>
+    <div id="signup-fields" hidden></div>
+    <p class="error" role="alert"></p>
+    <button class="primary">Log in</button>
+    <button type="button" class="link" id="auth-switch">New here? Create an account</button>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <header>
+    <p class="brand">Twiggy <span>Genie</span></p>
+    <nav>
+      <button id="new-chat">New chat</button>
+      <button id="connect">Connect an assistant</button>
+      <button id="profile">Profile</button>
+      <button id="logout">Log out</button>
+    </nav>
+  </header>
+  <div class="columns">
+    <section class="chat" aria-label="Chat with Genie">
+      <div id="log" aria-live="polite"></div>
+      <div id="chips"></div>
+      <form id="composer">
+        <button type="button" id="mic" aria-label="Speak your order" title="Speak your order" hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+        <input id="message" placeholder="Something spicy under 300, no peanuts" maxlength="1000" autocomplete="off" aria-label="Message">
+        <button class="primary" id="send">Send</button>
+      </form>
+      <label class="speak" hidden id="voice-options"><input type="checkbox" id="speak"> Read replies aloud
+        <select id="lang" aria-label="Voice language"><option value="en-IN">English</option><option value="hi-IN">Hindi / Hinglish</option></select></label>
+    </section>
+    <aside aria-label="Your cart"><h2>Your cart</h2><div id="cart"></div><div id="tracker"></div></aside>
+  </div>
+</div>
+
+<dialog id="dialog"><form method="dialog"><div id="dialog-body"></div></form></dialog>
+<script src="/static/app.js" type="module"></script>
+</body>
+</html>

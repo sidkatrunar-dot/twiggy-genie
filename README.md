@@ -1,0 +1,101 @@
+# Twiggy Genie
+
+Order food by chat, safely. Three pieces in one service: the Twiggy commerce API, the Twiggy MCP server at `/mcp`,
+and Genie, a web agent that uses the same MCP tools. Design and trade-offs: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+- **Live link:** TODO after deploying
+- **Test login:** `demo@twiggy.test` / `genie-demo-2026` (vegetarian, peanut allergy, Bengaluru)
+
+## Run it locally
+
+Needs Python 3.10 to 3.14 (tested on 3.13). Python 3.15 does not work yet: `pydantic-core` has no build for it.
+
+On Windows you can double-click `start.bat`. Or run the steps yourself:
+
+```
+python -m venv .venv
+.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
+pip install -r requirements-dev.txt
+copy .env.example .env            # macOS/Linux: cp .env.example .env
+python -m app
+```
+
+Open http://localhost:8000. Add an LLM key to `.env` for the full agent; without one, Genie uses a rule-based planner.
+
+Tests: `python -m pytest -q`
+
+## Get a test token
+
+```
+curl -X POST https://YOUR-HOST/api/eval/token -H "Content-Type: application/json" \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+```
+
+This returns `{"token": "..."}` for a fresh user. Signed-in users can also press **Connect an assistant** in the app.
+
+## Use the MCP server
+
+Endpoint `/mcp`, Streamable HTTP, header `Authorization: Bearer <token>`.
+
+- **MCP Inspector:** `npx @modelcontextprotocol/inspector`, choose Streamable HTTP, enter the URL and the header.
+- **Cursor:** in `mcp.json`: `{"mcpServers":{"twiggy":{"url":"https://YOUR-HOST/mcp","headers":{"Authorization":"Bearer TOKEN"}}}}`
+
+| Tool | What it does |
+|---|---|
+| `search_restaurants` | Open places with dishes that fit the filters, diet and allergies |
+| `get_menu` | Full menu, with the reason each blocked dish is blocked |
+| `add_to_cart` | Add, set a quantity, or remove (`mode=set`, `quantity=0`) |
+| `view_cart` | Cart, total, ETA, warnings |
+| `preview_order` | Returns a `confirmation_id`, valid for 10 minutes |
+| `place_order` | Needs that id. Above ₹2,000 it returns a second id and must be confirmed again |
+| `track_order`, `cancel_order` | Live status; cancel before cooking starts |
+
+## Evals
+
+`python evals/run_evals.py --url http://127.0.0.1:8000 --delay 5`
+
+Runs all 40 sample intents, plus one extra, over HTTP. Results are judged from the raw dataset, not from the server's own claims.
+
+| | Rule-based planner | LLM agent |
+|---|---|---|
+| Task success | 41/41 | TODO: run with your key |
+| Constraint violations | 0 | |
+| Average tool calls per intent | 3.56 | |
+| Latency per turn, median / p95 | 60 / 87 ms (local) | |
+| Cost | $0 | |
+
+How to read this:
+
+- Five intents ask for a dish no open restaurant in that city sells: 5 and 29 (Pune), 15 (Delhi), 20 (Mumbai) and
+  34 (Hyderabad). They pass only if Genie says so and adds nothing.
+- Intent `5b` repeats intent 5 in Hyderabad, so the "ask again above ₹2,000" rule is really exercised.
+- The planner was improved while looking at these intents, so its score is not a measure of unseen requests.
+- Raw output: [evals/results-rules.json](evals/results-rules.json).
+
+## Feature status
+
+| | Status |
+|---|---|
+| M1 Auth and profile, M2 Commerce API, M3 MCP server, M5 Guardrails | Done, tested |
+| M4 Genie agent | Done. Model path tested with a scripted fake model; TODO confirm with the real one |
+| M6 Evals | Script done; LLM column to be filled |
+| G1 Streaming and tool trace, G2 Past orders ("my usual"), G3 Live tracking (SSE) | Done |
+| Bonus: voice in and out | Done, in browsers with the Web Speech API |
+| Bonus: Hinglish | The model replies in it; the planner understands common words |
+| Bonus: time-of-day suggestions | Done |
+| Group orders, weather | Not built |
+
+## Deploy
+
+1. Create a free Postgres at Neon and copy its connection string.
+2. On Render: New > Blueprint, pick this repo, and enter `DATABASE_URL` and `LLM_API_KEY` when asked.
+3. Put the live link at the top of this file.
+
+## AI usage log
+
+- Claude wrote most of the first version of the code, tests and docs from the contest brief.
+- Bugs found while testing: a "yes" to a different question placed an older preview; "chicken biryani" matched a chicken roll at
+  a restaurant named "Biryani ..."; "yes" after "OK to go over your limit?" lost the original request. Each has a test now.
+- Found by Siddharth in manual testing: "anything other than pav baji" added another Pav Bhaji, and "give options" added a dish
+  instead of listing choices. Fixed with Claude, with tests from that conversation.
+- TODO: add what you changed, checked and decided yourself.

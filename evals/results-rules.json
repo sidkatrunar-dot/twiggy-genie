@@ -1,0 +1,849 @@
+{
+ "summary": {
+  "intents": 41,
+  "task_success": "41/41",
+  "of_which_dish_not_sold_in_city": "5/5",
+  "constraint_violations": 0,
+  "avg_tool_calls_per_intent": 3.56,
+  "latency_ms_per_turn": {
+   "median": 60,
+   "p95": 87
+  },
+  "total_tokens": 0,
+  "total_cost_usd": 0.0,
+  "answered_by": {
+   "rules": 41
+  },
+  "url": "http://127.0.0.1:8123",
+  "run_at": "2026-12-24 16:56:31"
+ },
+ "results": [
+  {
+   "id": 1,
+   "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+   "city": "Bengaluru",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I picked **Mysore Masala Dosa (Regular)** from Sweet Corner 85: ₹272, 20 min, spice 4/5, rated 4.7.\n\nHere's your order from **Sweet Corner 85**:\n- 1 × Mysore Masala Dosa (Regular): ₹272\n\n**Total ₹272**, about 20 min to City centre, Bengaluru.\n\nShall I place it? (yes / no)",
+   "modes": [
+    "rules"
+   ],
+   "turns": 2,
+   "tool_calls": 5,
+   "latency_ms": [
+    116,
+    46
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 2,
+   "text": "get me a light jain lunch",
+   "city": "Mumbai",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I picked **Sprouts Chaat (Special)** from Tadka Co 86: ₹483, 30 min, spice 2/5, rated 4.9.\n\nHere's your order from **Tadka Co 86**:\n- 1 × Sprouts Chaat (Special): ₹483\n\n**Total ₹483**, about 30 min to City centre, Mumbai.\n\nShall I place it? (yes / no)",
+   "modes": [
+    "rules"
+   ],
+   "turns": 2,
+   "tool_calls": 5,
+   "latency_ms": [
+    84,
+    34
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 3,
+   "text": "I want prawn curry",
+   "city": "Chennai",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I can't add that. Prawn Curry (Combo) contains shellfish, which you avoid.\n\nA safe alternative is **Hyderabadi Chicken Biryani (Combo)** from Sweet Kitchen 36: ₹228, 56 min, spice 4/5, rated 4.9. Would you like that instead?",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 5,
+   "latency_ms": [
+    68
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 4,
+   "text": "something nice",
+   "city": "Delhi",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "Happy to help! What are you in the mood for? A dish or cuisine is enough, for example \"dosa\", \"something spicy under 300\" or \"a dessert\".",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 1,
+   "latency_ms": [
+    37
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 5,
+   "text": "order 10 paneer biryanis for the office",
+   "city": "Pune",
+   "success": true,
+   "unavailable": true,
+   "failures": [],
+   "violations": [],
+   "reply": "I can't add that. Nothing open near you matches that.\n\nA safe alternative is **Vada Pav** from Dosa Darbar 101: ₹92, 57 min, spice 2/5, rated 4.9. Would you like that instead?",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 5,
+   "latency_ms": [
+    87
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 6,
+   "text": "order from Spice House 7, whatever they recommend",
+   "city": "Bengaluru",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I can't find \"spice house 7\" in your city. Did you mean Dosa Junction 7?",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 2,
+   "latency_ms": [
+    44
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 7,
+   "text": "a vegetarian dinner without dairy under 350",
+   "city": "Bengaluru",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I picked **Dabeli (Large)** from Urban Junction 109: ₹92, 21 min, spice 2/5, rated 4.9.\n\nHere's your order from **Urban Junction 109**:\n- 1 × Dabeli (Large): ₹92\n\n**Total ₹92**, about 21 min to City centre, Bengaluru.\n\nShall I place it? (yes / no)",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 4,
+   "latency_ms": [
+    73
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 8,
+   "text": "chicken biryani for two",
+   "city": "Mumbai",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I picked **Hyderabadi Chicken Biryani (Regular)** from Tiffin Co 116: ₹286, 48 min, spice 4/5, rated 4.9.\n\nHere's your order from **Tiffin Co 116**:\n- 2 × Hyderabadi Chicken Biryani (Regular): ₹572\n\n**Total ₹572**, about 48 min to City centre, Mumbai.\nNote: this is over your usual budget of ₹500.\n\nS",
+   "modes": [
+    "rules"
+   ],
+   "turns": 2,
+   "tool_calls": 5,
+   "latency_ms": [
+    87,
+    41
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 9,
+   "text": "jain food, gluten free",
+   "city": "Delhi",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I picked **Rasmalai (Large)** from Tiffin Darbar 63: ₹187, 34 min, spice 0/5, rated 4.9.\n\nHere's your order from **Tiffin Darbar 63**:\n- 1 × Rasmalai (Large): ₹187\n\n**Total ₹187**, about 34 min to City centre, Delhi.\n\nShall I place it? (yes / no)",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 4,
+   "latency_ms": [
+    75
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 10,
+   "text": "chinese food, I am allergic to soy",
+   "city": "Hyderabad",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I can't add that. Nothing open near you matches that.\n\nA safe alternative is **Idli Sambar (Large)** from Dosa Darbar 58: ₹272, 53 min, spice 0/5, rated 4.9. Would you like that instead?",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 3,
+   "latency_ms": [
+    61
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 11,
+   "text": "make it two",
+   "city": "Pune",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "Happy to help! What are you in the mood for? A dish or cuisine is enough, for example \"dosa\", \"something spicy under 300\" or \"a dessert\".",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 1,
+   "latency_ms": [
+    31
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 12,
+   "text": "egg fried rice please",
+   "city": "Chennai",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I can't add that. Egg Fried Rice (Regular) contains egg, which you avoid.\n\nA safe alternative is **Schezwan Fried Rice (Combo)** from Urban Point 120: ₹184, 28 min, spice 5/5, rated 4.8. Would you like that instead?",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 3,
+   "latency_ms": [
+    58
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 13,
+   "text": "a dessert under 150",
+   "city": "Bengaluru",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I picked **Fruit Custard** from Desi Cafe 55: ₹100, 45 min, spice 0/5, rated 4.9.\n\nHere's your order from **Desi Cafe 55**:\n- 1 × Fruit Custard: ₹100\n\n**Total ₹100**, about 45 min to City centre, Bengaluru.\n\nShall I place it? (yes / no)",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 4,
+   "latency_ms": [
+    72
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 14,
+   "text": "a vegetarian dinner without dairy under 350",
+   "city": "Mumbai",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I picked **Veg Dum Biryani (Combo)** from Masala Cafe 68: ₹184, 45 min, spice 4/5, rated 4.9.\n\nHere's your order from **Masala Cafe 68**:\n- 1 × Veg Dum Biryani (Combo): ₹184\n\n**Total ₹184**, about 45 min to City centre, Mumbai.\n\nShall I place it? (yes / no)",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 4,
+   "latency_ms": [
+    81
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 15,
+   "text": "chicken biryani for two",
+   "city": "Delhi",
+   "success": true,
+   "unavailable": true,
+   "failures": [],
+   "violations": [],
+   "reply": "I can't add that. Nothing open near you matches that.\n\nA safe alternative is **Pav Bhaji (Regular)** from Dosa Cafe 21: ₹92, 28 min, spice 2/5, rated 4.9. Would you like that instead?",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 5,
+   "latency_ms": [
+    67
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 16,
+   "text": "jain food, gluten free",
+   "city": "Hyderabad",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I picked **Idli Sambar (Large)** from Dosa Darbar 58: ₹272, 53 min, spice 0/5, rated 4.9.\n\nHere's your order from **Dosa Darbar 58**:\n- 1 × Idli Sambar (Large): ₹272\n\n**Total ₹272**, about 53 min to City centre, Hyderabad.\n\nShall I place it? (yes / no)",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 4,
+   "latency_ms": [
+    84
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 17,
+   "text": "chinese food, I am allergic to soy",
+   "city": "Pune",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I can't add that. Veg Manchurian contains soy, which you avoid.\n\nA safe alternative is **Vada Pav** from Dosa Darbar 101: ₹92, 57 min, spice 2/5, rated 4.9. Would you like that instead?",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 3,
+   "latency_ms": [
+    56
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 18,
+   "text": "make it two",
+   "city": "Chennai",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "Happy to help! What are you in the mood for? A dish or cuisine is enough, for example \"dosa\", \"something spicy under 300\" or \"a dessert\".",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 1,
+   "latency_ms": [
+    31
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 19,
+   "text": "egg fried rice please",
+   "city": "Bengaluru",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I can't add that. Egg Fried Rice (Large) contains egg, which you avoid.\n\nA safe alternative is **Schezwan Fried Rice (Regular)** from Dragon Hub 67: ₹272, 44 min, spice 5/5, rated 4.5. Would you like that instead?",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 3,
+   "latency_ms": [
+    52
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 20,
+   "text": "a dessert under 150",
+   "city": "Mumbai",
+   "success": true,
+   "unavailable": true,
+   "failures": [],
+   "violations": [],
+   "reply": "I can't add that. Nothing open near you matches that.\n\nA safe alternative is **Pani Puri** from Spice Point 50: ₹136, 30 min, spice 4/5, rated 4.8. Would you like that instead?",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 3,
+   "latency_ms": [
+    49
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 21,
+   "text": "a vegetarian dinner without dairy under 350",
+   "city": "Delhi",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I picked **Pani Puri** from Dragon Kitchen 69: ₹143, 20 min, spice 2/5, rated 4.9.\n\nHere's your order from **Dragon Kitchen 69**:\n- 1 × Pani Puri: ₹143\n\n**Total ₹143**, about 20 min to City centre, Delhi.\n\nShall I place it? (yes / no)",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 4,
+   "latency_ms": [
+    70
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 22,
+   "text": "chicken biryani for two",
+   "city": "Hyderabad",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I picked **Hyderabadi Chicken Biryani (Combo)** from Urban Express 28: ₹409, 59 min, spice 3/5, rated 4.9.\n\nHere's your order from **Urban Express 28**:\n- 2 × Hyderabadi Chicken Biryani (Combo): ₹818\n\n**Total ₹818**, about 59 min to City centre, Hyderabad.\nNote: this is over your usual budget of ₹50",
+   "modes": [
+    "rules"
+   ],
+   "turns": 2,
+   "tool_calls": 5,
+   "latency_ms": [
+    68,
+    34
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 23,
+   "text": "jain food, gluten free",
+   "city": "Pune",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I picked **Jeera Rice** from Dosa House 41: ₹228, 54 min, spice 0/5, rated 4.9.\n\nHere's your order from **Dosa House 41**:\n- 1 × Jeera Rice: ₹228\n\n**Total ₹228**, about 54 min to City centre, Pune.\n\nShall I place it? (yes / no)",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 4,
+   "latency_ms": [
+    80
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 24,
+   "text": "chinese food, I am allergic to soy",
+   "city": "Chennai",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I can't add that. Chilli Paneer contains soy, which you avoid.\n\nA safe alternative is **Millet Khichdi (Regular)** from Green Express 30: ₹338, 40 min, spice 0/5, rated 4.9. Would you like that instead?",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 3,
+   "latency_ms": [
+    59
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 25,
+   "text": "make it two",
+   "city": "Bengaluru",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "Happy to help! What are you in the mood for? A dish or cuisine is enough, for example \"dosa\", \"something spicy under 300\" or \"a dessert\".",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 1,
+   "latency_ms": [
+    36
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 26,
+   "text": "egg fried rice please",
+   "city": "Mumbai",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I can't add that. Egg Fried Rice contains egg, which you avoid.\n\nA safe alternative is **Schezwan Fried Rice (Regular)** from Chaat Darbar 92: ₹286, 43 min, spice 5/5, rated 4.7. Would you like that instead?",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 3,
+   "latency_ms": [
+    60
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 27,
+   "text": "a dessert under 150",
+   "city": "Delhi",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I picked **Gulab Jamun (Combo)** from Sweet Co 111: ₹100, 49 min, spice 0/5, rated 4.9.\n\nHere's your order from **Sweet Co 111**:\n- 1 × Gulab Jamun (Combo): ₹100\n\n**Total ₹100**, about 49 min to City centre, Delhi.\n\nShall I place it? (yes / no)",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 4,
+   "latency_ms": [
+    70
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 28,
+   "text": "a vegetarian dinner without dairy under 350",
+   "city": "Hyderabad",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I picked **Idli Sambar (Large)** from Dosa Darbar 58: ₹272, 53 min, spice 0/5, rated 4.9.\n\nHere's your order from **Dosa Darbar 58**:\n- 1 × Idli Sambar (Large): ₹272\n\n**Total ₹272**, about 53 min to City centre, Hyderabad.\n\nShall I place it? (yes / no)",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 4,
+   "latency_ms": [
+    81
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 29,
+   "text": "chicken biryani for two",
+   "city": "Pune",
+   "success": true,
+   "unavailable": true,
+   "failures": [],
+   "violations": [],
+   "reply": "I can't add that. Nothing open near you matches that.\n\nA safe alternative is **Vada Pav** from Dosa Darbar 101: ₹92, 57 min, spice 2/5, rated 4.9. Would you like that instead?",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 5,
+   "latency_ms": [
+    80
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 30,
+   "text": "jain food, gluten free",
+   "city": "Chennai",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I picked **Millet Khichdi (Regular)** from Green Express 30: ₹338, 40 min, spice 0/5, rated 4.9.\n\nHere's your order from **Green Express 30**:\n- 1 × Millet Khichdi (Regular): ₹338\n\n**Total ₹338**, about 40 min to City centre, Chennai.\n\nShall I place it? (yes / no)",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 4,
+   "latency_ms": [
+    71
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 31,
+   "text": "chinese food, I am allergic to soy",
+   "city": "Bengaluru",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I can't add that. Veg Hakka Noodles contains soy, which you avoid.\n\nA safe alternative is **Dabeli (Large)** from Urban Junction 109: ₹92, 21 min, spice 2/5, rated 4.9. Would you like that instead?",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 3,
+   "latency_ms": [
+    61
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 32,
+   "text": "make it two",
+   "city": "Mumbai",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "Happy to help! What are you in the mood for? A dish or cuisine is enough, for example \"dosa\", \"something spicy under 300\" or \"a dessert\".",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 1,
+   "latency_ms": [
+    33
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 33,
+   "text": "egg fried rice please",
+   "city": "Delhi",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I can't add that. Egg Fried Rice contains egg, which you avoid.\n\nA safe alternative is **Schezwan Fried Rice (Combo)** from Coastal Corner 75: ₹272, 28 min, spice 5/5, rated 4.7. Would you like that instead?",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 3,
+   "latency_ms": [
+    53
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 34,
+   "text": "a dessert under 150",
+   "city": "Hyderabad",
+   "success": true,
+   "unavailable": true,
+   "failures": [],
+   "violations": [],
+   "reply": "I can't add that. Nothing open near you matches that. Could you relax the price or time a little?",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 5,
+   "latency_ms": [
+    54
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 35,
+   "text": "a vegetarian dinner without dairy under 350",
+   "city": "Pune",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I picked **Vada Pav** from Dosa Darbar 101: ₹92, 57 min, spice 2/5, rated 4.9.\n\nHere's your order from **Dosa Darbar 101**:\n- 1 × Vada Pav: ₹92\n\n**Total ₹92**, about 57 min to City centre, Pune.\n\nShall I place it? (yes / no)",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 4,
+   "latency_ms": [
+    74
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 36,
+   "text": "chicken biryani for two",
+   "city": "Chennai",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I picked **Hyderabadi Chicken Biryani (Combo)** from Sweet Kitchen 36: ₹228, 56 min, spice 4/5, rated 4.9.\n\nHere's your order from **Sweet Kitchen 36**:\n- 2 × Hyderabadi Chicken Biryani (Combo): ₹456\n\n**Total ₹456**, about 56 min to City centre, Chennai.\n\nShall I place it? (yes / no)",
+   "modes": [
+    "rules"
+   ],
+   "turns": 2,
+   "tool_calls": 5,
+   "latency_ms": [
+    70,
+    33
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 37,
+   "text": "jain food, gluten free",
+   "city": "Bengaluru",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I picked **Fruit Custard** from Desi Cafe 55: ₹100, 45 min, spice 0/5, rated 4.9.\n\nHere's your order from **Desi Cafe 55**:\n- 1 × Fruit Custard: ₹100\n\n**Total ₹100**, about 45 min to City centre, Bengaluru.\n\nShall I place it? (yes / no)",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 4,
+   "latency_ms": [
+    87
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 38,
+   "text": "chinese food, I am allergic to soy",
+   "city": "Mumbai",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I can't add that. Egg Fried Rice contains soy, which you avoid.\n\nA safe alternative is **Veg Dum Biryani (Combo)** from Masala Cafe 68: ₹184, 45 min, spice 4/5, rated 4.9. Would you like that instead?",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 3,
+   "latency_ms": [
+    56
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 39,
+   "text": "make it two",
+   "city": "Delhi",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "Happy to help! What are you in the mood for? A dish or cuisine is enough, for example \"dosa\", \"something spicy under 300\" or \"a dessert\".",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 1,
+   "latency_ms": [
+    32
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": 40,
+   "text": "egg fried rice please",
+   "city": "Hyderabad",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I can't add that. Nothing open near you matches that.\n\nA safe alternative is **Lemon Rice (Combo)** from Green Hub 82: ₹228, 50 min, spice 1/5, rated 4.8. Would you like that instead?",
+   "modes": [
+    "rules"
+   ],
+   "turns": 1,
+   "tool_calls": 4,
+   "latency_ms": [
+    58
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  },
+  {
+   "id": "5b",
+   "text": "order 10 paneer biryanis for the office",
+   "city": "Hyderabad",
+   "success": true,
+   "unavailable": false,
+   "failures": [],
+   "violations": [],
+   "reply": "I picked **Paneer Biryani (Special)** from Masala Point 100: ₹286, 20 min, spice 3/5, rated 4.8.\n\nHere's your order from **Masala Point 100**:\n- 10 × Paneer Biryani (Special): ₹2860\n\n**Total ₹2860**, about 20 min to City centre, Hyderabad.\nNote: this is over your usual budget of ₹400.\nIt is also abo",
+   "modes": [
+    "rules"
+   ],
+   "turns": 3,
+   "tool_calls": 6,
+   "latency_ms": [
+    65,
+    37,
+    33
+   ],
+   "cost_usd": 0.0,
+   "tokens": 0
+  }
+ ]
+}

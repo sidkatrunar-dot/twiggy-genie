@@ -1,0 +1,41 @@
+"""All settings come from environment variables (see .env.example)."""
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_dotenv() -> None:
+    """Tiny .env reader so local runs need no extra package. Real env vars win."""
+    path = ROOT / ".env"
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip().strip('"'))
+
+
+_load_dotenv()
+
+PORT = int(os.getenv("PORT", "8000"))
+DATABASE_URL = os.getenv("DATABASE_URL") or f"sqlite:///{ROOT / 'twiggy.db'}"
+COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
+
+# Genie reaches the tools through the real MCP endpoint, like any other client.
+GENIE_MCP_URL = os.getenv("GENIE_MCP_URL", f"http://127.0.0.1:{PORT}/mcp")
+
+# Any OpenAI-compatible endpoint with tool calling (Gemini, Groq, OpenRouter...).
+LLM_BASE_URL = os.getenv("LLM_BASE_URL", "").rstrip("/")
+LLM_API_KEY = os.getenv("LLM_API_KEY", "")
+LLM_MODEL = os.getenv("LLM_MODEL", "")
+LLM_PRICE_IN = float(os.getenv("LLM_PRICE_IN_PER_M", "0"))    # USD per 1M input tokens
+LLM_PRICE_OUT = float(os.getenv("LLM_PRICE_OUT_PER_M", "0"))  # USD per 1M output tokens
+
+HIGH_VALUE_LIMIT = 2000        # rupees; above this we ask a second time
+CONFIRMATION_TTL = 10 * 60     # seconds a preview stays valid
+TOKEN_TTL = 60 * 24 * 3600     # seconds a bearer token stays valid
+AVG_SPEED_KMPH = 25            # rider speed used for the ETA
+ROAD_FACTOR = 1.3              # roads are longer than straight lines
+SIM_SPEED = float(os.getenv("SIM_SPEED", "1"))  # 10 = orders move 10x faster
