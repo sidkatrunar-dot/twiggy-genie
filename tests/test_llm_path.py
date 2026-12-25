@@ -158,3 +158,12 @@ def test_search_explains_an_empty_result(user):
     search = lambda **args: user(diet="nonveg", city="Hyderabad", budget=500).tool("search_restaurants", **args)[1]["warnings"]
     assert "at any price" in search(cuisine="Desserts")[0]
     assert "not within these filters" in search(query="biryani", max_price=20)[0]
+
+
+def test_yes_confirms_the_preview_after_an_earlier_over_limit_try(user, fake_llm):
+    """Eval intent 22: the model first tried something too dear, then something that fit."""
+    replies, _ = fake_llm
+    u = user(diet="nonveg", city="Bengaluru")
+    replies += [("add_to_cart", {"dish_id": "D0001", "max_total": 10}), ("add_to_cart", {"dish_id": "D0001"}), "Shall I place it?"]
+    u.say("dosa please")
+    assert u.say("yes")[1] == ["place_order"] and len(u.get("/api/orders").json()) == 1

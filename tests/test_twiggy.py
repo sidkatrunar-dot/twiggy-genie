@@ -73,6 +73,15 @@ def test_eval_token_accepts_a_wrapped_profile(user):
     assert requests.post(f"{URL}/api/eval/token", json={"city": "Pune"}).status_code == 422
 
 
+def test_health_does_not_touch_the_database(monkeypatch):
+    from app import db
+    def broken():
+        raise RuntimeError("database is asleep")
+    assert requests.get(f"{URL}/ready").json()["dishes"] == 3000
+    monkeypatch.setattr(db, "tx", broken)
+    assert requests.get(f"{URL}/health").json() == {"ok": True}
+
+
 # ---------- commerce ----------
 
 def test_search_filters(user):

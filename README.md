@@ -56,13 +56,21 @@ Endpoint `/mcp`, Streamable HTTP, header `Authorization: Bearer <token>`.
 
 Runs all 40 sample intents, plus one extra, over HTTP. Results are judged from the raw dataset, not from the server's own claims.
 
-| | Rule-based planner | Gemini 3.5 Flash-Lite, first run |
-|---|---|---|
-| Task success | 41/41 | 35/41 |
-| Constraint violations | 0 | 0 |
-| Average tool calls per intent | 3.56 | 3.07 |
-| Latency per turn, median / p95 | 100 / 134 ms (local) | 7.4 / 16.5 s |
-| Cost of the whole run | $0 | $0.15 at list price ($0 on the free tier) |
+| | Rule-based planner | Gemini 3.5 Flash-Lite, run 1 | Gemini, run 2 |
+|---|---|---|---|
+| Task success | 41/41 | 35/41 | 39/41 |
+| Constraint violations | 0 | 0 | 0 |
+| Average tool calls per intent | 3.56 | 3.07 | 2.71 |
+| Latency per turn, median / p95 | 100 / 134 ms (local) | 7.4 / 16.5 s | 6.4 / 14.0 s |
+| Cost of the whole run | $0 | $0.15 | $0.12 |
+
+Cost is at list price; the free tier charges nothing. Every Gemini intent was answered by the model, none by the fallback.
+
+Run 2 still failed two intents:
+
+- 22: the model first tried a dish over the limit, then one that fit. "Yes" was then taken as an answer about the limit, not the
+  preview. Fixed after this run, with a test.
+- 37: it offered a dish instead of adding one. That is the model's choice on an open request, so it stays a failure here.
 
 What failed in the first Gemini run, and what changed:
 
@@ -78,7 +86,7 @@ How to read this:
   34 (Hyderabad). They pass only if Genie says so and adds nothing.
 - Intent `5b` repeats intent 5 in Hyderabad, so the "ask again above ₹2,000" rule is really exercised.
 - The planner was improved while looking at these intents, so its score is not a measure of unseen requests.
-- Raw output: [planner](evals/results-rules.json), [first Gemini run](evals/results-llm-run1.json).
+- Raw output: [planner](evals/results-rules.json), [Gemini run 1](evals/results-llm-run1.json), [run 2](evals/results-llm.json).
 
 ## Feature status
 
@@ -86,7 +94,7 @@ How to read this:
 |---|---|
 | M1 Auth and profile, M2 Commerce API, M3 MCP server, M5 Guardrails | Done, tested |
 | M4 Genie agent | Done, running on Gemini |
-| M6 Evals | Done. TODO: add the second Gemini run |
+| M6 Evals | Done: 39/41 with Gemini, 0 violations |
 | G1 Streaming and tool trace, G2 Past orders ("my usual"), G3 Live tracking (SSE) | Done |
 | Bonus: voice in and out | Done, in browsers with the Web Speech API |
 | Bonus: Hinglish | The model replies in it; the planner understands common words |
@@ -97,7 +105,10 @@ How to read this:
 
 1. Create a free Postgres at Neon and copy its connection string.
 2. On Render: New > Blueprint, pick this repo, and enter `DATABASE_URL` and `LLM_API_KEY` when asked.
-3. Put the live link at the top of this file.
+3. Open `/ready` on the new address. It should show 3,000 dishes, `postgres` and `"llm": true`.
+4. Free Render services sleep after 15 idle minutes. An uptime monitor that calls `/health` every 10 minutes keeps it awake.
+   `/health` does not touch the database, so Neon can still sleep.
+5. Put the live link at the top of this file.
 
 ## AI usage log
 

@@ -17,7 +17,7 @@ from starlette.staticfiles import StaticFiles
 
 from . import accounts, commerce, config, db, mcp_server
 from .agent import genie, llm
-from .rules import CITY_CENTRES, RuleError
+from .rules import RuleError
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("twiggy")
@@ -249,8 +249,15 @@ async def suggestions(request):
 
 
 async def health(request):
-    await in_tx(lambda c: c.one("SELECT 1 AS ok"))
-    return JSONResponse({"ok": True, "cities": list(CITY_CENTRES)})
+    """Is the process up? Hosts call this constantly, so it must not wake a sleeping database."""
+    return JSONResponse({"ok": True})
+
+
+async def ready(request):
+    """Does the database answer too? For people checking a deployment."""
+    dishes = (await in_tx(lambda c: c.one("SELECT COUNT(*) AS n FROM dishes")))["n"]
+    return JSONResponse({"ok": dishes > 0, "dishes": dishes, "database": "postgres" if db.IS_POSTGRES else "sqlite",
+                         "llm": llm.configured()})
 
 
 async def index(request):
@@ -272,6 +279,7 @@ async def lifespan(app):
 app = Starlette(lifespan=lifespan, exception_handlers={RuleError: on_rule_error}, routes=[
     Route("/", index),
     Route("/health", health),
+    Route("/ready", ready),
     Route("/api/eval/token", eval_token, methods=["POST"]),
     Route("/api/auth/signup", signup, methods=["POST"]),
     Route("/api/auth/login", login, methods=["POST"]),

@@ -98,6 +98,7 @@ class ToolBox:
         self.succeeded.add(name)
         if name in CART_CHANGING:
             self.changed = True
+            self.state.pop("over_limit_request", None)  # settled: the next "yes" is about the preview again
             self.state["pending"] = None                # an old preview no longer describes the cart
         if name in ("add_to_cart", "view_cart"):
             await self.emit({"type": "cart", "cart": data})
