@@ -3,7 +3,7 @@
 Order food by chat, safely. Three pieces in one service: the Twiggy commerce API, the Twiggy MCP server at `/mcp`,
 and Genie, a web agent that uses the same MCP tools. Design and trade-offs: [ARCHITECTURE.md](ARCHITECTURE.md).
 
-- **Live link:** TODO after deploying
+- **Live link:** https://twiggy-genie-zydl.onrender.com (free hosting: after a quiet spell the first visit can take a minute)
 - **Test login:** `demo@twiggy.test` / `genie-demo-2026` (vegetarian, peanut allergy, Bengaluru)
 
 ## Run it locally
@@ -27,7 +27,7 @@ Tests: `python -m pytest -q`
 ## Get a test token
 
 ```
-curl -X POST https://YOUR-HOST/api/eval/token -H "Content-Type: application/json" \
+curl -X POST https://twiggy-genie-zydl.onrender.com/api/eval/token -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
 
@@ -38,7 +38,7 @@ This returns `{"token": "..."}` for a fresh user. Signed-in users can also press
 Endpoint `/mcp`, Streamable HTTP, header `Authorization: Bearer <token>`.
 
 - **MCP Inspector:** `npx @modelcontextprotocol/inspector`, choose Streamable HTTP, enter the URL and the header.
-- **Cursor:** in `mcp.json`: `{"mcpServers":{"twiggy":{"url":"https://YOUR-HOST/mcp","headers":{"Authorization":"Bearer TOKEN"}}}}`
+- **Cursor:** in `mcp.json`: `{"mcpServers":{"twiggy":{"url":"https://twiggy-genie-zydl.onrender.com/mcp","headers":{"Authorization":"Bearer TOKEN"}}}}`
 
 | Tool | What it does |
 |---|---|
@@ -119,4 +119,6 @@ How to read this:
   instead of listing choices. Fixed with Claude, with tests from that conversation.
 - Found by Siddharth in the first chat with the real model: Gemini said an order was placed when it was not, and emptied a cart
   without asking although the tool told it to ask. Both are now stopped in code, with tests.
+- Found in the first live check: a pasted key ended in a line break, and the error message wrote the key to the private logs. Settings
+  are now trimmed, and errors mask the key.
 - TODO: add what you changed, checked and decided yourself.

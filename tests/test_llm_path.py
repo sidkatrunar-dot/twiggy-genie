@@ -167,3 +167,15 @@ def test_yes_confirms_the_preview_after_an_earlier_over_limit_try(user, fake_llm
     replies += [("add_to_cart", {"dish_id": "D0001", "max_total": 10}), ("add_to_cart", {"dish_id": "D0001"}), "Shall I place it?"]
     u.say("dosa please")
     assert u.say("yes")[1] == ["place_order"] and len(u.get("/api/orders").json()) == 1
+
+
+def test_a_malformed_key_is_never_logged(user, fake_llm, monkeypatch, caplog):
+    """Happened live: a pasted key ended in a line break, and the HTTP library's error quoted it."""
+    monkeypatch.setattr(config, "LLM_API_KEY", "very-secret\nkey")
+    assert "Shall I place it" in user(diet="veg", city="Bengaluru").say("masala dosa")[0]
+    assert "LLM unavailable" in caplog.text and "very-secret" not in caplog.text
+
+
+def test_settings_are_trimmed(monkeypatch):
+    monkeypatch.setenv("SOME_SETTING", " abc\n")
+    assert config._env("SOME_SETTING") == "abc" and config._env("MISSING_SETTING", "x") == "x"

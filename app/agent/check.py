@@ -18,7 +18,7 @@ async def check() -> str:
         await llm.chat([{"role": "user", "content": "Reply with the word ready."}], [], ignore, {})
         return f"AI: key works, using {config.LLM_MODEL}."
     except llm.LLMError as e:
-        return f"AI: the key did NOT work with {config.LLM_MODEL}. {str(e).replace(config.LLM_API_KEY, '***')}"
+        return f"AI: the key did NOT work with {config.LLM_MODEL}. {e}"
 
 
 if __name__ == "__main__":

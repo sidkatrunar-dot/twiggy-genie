@@ -19,23 +19,29 @@ def _load_dotenv() -> None:
 
 _load_dotenv()
 
-PORT = int(os.getenv("PORT", "8000"))
-DATABASE_URL = os.getenv("DATABASE_URL") or f"sqlite:///{ROOT / 'twiggy.db'}"
-COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
+
+def _env(name: str, default: str = "") -> str:
+    """Pasted settings often carry a stray space or line break, which breaks keys and addresses."""
+    return os.getenv(name, "").strip() or default
+
+
+PORT = int(_env("PORT", "8000"))
+DATABASE_URL = _env("DATABASE_URL", f"sqlite:///{ROOT / 'twiggy.db'}")
+COOKIE_SECURE = _env("COOKIE_SECURE", "false").lower() == "true"
 
 # Genie reaches the tools through the real MCP endpoint, like any other client.
-GENIE_MCP_URL = os.getenv("GENIE_MCP_URL", f"http://127.0.0.1:{PORT}/mcp")
+GENIE_MCP_URL = _env("GENIE_MCP_URL", f"http://127.0.0.1:{PORT}/mcp")
 
 # Any OpenAI-compatible endpoint with tool calling (Gemini, Groq, OpenRouter...).
-LLM_BASE_URL = os.getenv("LLM_BASE_URL", "").rstrip("/")
-LLM_API_KEY = os.getenv("LLM_API_KEY", "")
-LLM_MODEL = os.getenv("LLM_MODEL", "")
-LLM_PRICE_IN = float(os.getenv("LLM_PRICE_IN_PER_M", "0"))    # USD per 1M input tokens
-LLM_PRICE_OUT = float(os.getenv("LLM_PRICE_OUT_PER_M", "0"))  # USD per 1M output tokens
+LLM_BASE_URL = _env("LLM_BASE_URL", "").rstrip("/")
+LLM_API_KEY = _env("LLM_API_KEY", "")
+LLM_MODEL = _env("LLM_MODEL", "")
+LLM_PRICE_IN = float(_env("LLM_PRICE_IN_PER_M", "0"))    # USD per 1M input tokens
+LLM_PRICE_OUT = float(_env("LLM_PRICE_OUT_PER_M", "0"))  # USD per 1M output tokens
 
 HIGH_VALUE_LIMIT = 2000        # rupees; above this we ask a second time
 CONFIRMATION_TTL = 10 * 60     # seconds a preview stays valid
 TOKEN_TTL = 60 * 24 * 3600     # seconds a bearer token stays valid
 AVG_SPEED_KMPH = 25            # rider speed used for the ETA
 ROAD_FACTOR = 1.3              # roads are longer than straight lines
-SIM_SPEED = float(os.getenv("SIM_SPEED", "1"))  # 10 = orders move 10x faster
+SIM_SPEED = float(_env("SIM_SPEED", "1"))  # 10 = orders move 10x faster

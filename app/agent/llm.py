@@ -8,7 +8,12 @@ from .. import config
 
 
 class LLMError(Exception):
-    pass
+    """Its text ends up in logs, so the key is masked here, whatever library wrote the message."""
+
+    def __init__(self, message: str):
+        for part in config.LLM_API_KEY.split():  # by parts, because a line break is printed as \\n
+            message = message.replace(part, "***")
+        super().__init__(message)
 
 
 def configured() -> bool:
