@@ -40,6 +40,9 @@ Endpoint `/mcp`, Streamable HTTP, header `Authorization: Bearer <token>`.
 - **MCP Inspector:** `npx @modelcontextprotocol/inspector`, choose Streamable HTTP, enter the URL and the header.
 - **Cursor:** in `mcp.json`: `{"mcpServers":{"twiggy":{"url":"https://twiggy-genie-zydl.onrender.com/mcp","headers":{"Authorization":"Bearer TOKEN"}}}}`
 
+Checked with the official MCP Inspector against the live site: it listed all eight tools and completed an order
+([result](evals/inspector-check.json)). Repeat it with `python evals/check_inspector.py` (needs Node.js 22.19 or newer).
+
 | Tool | What it does |
 |---|---|
 | `search_restaurants` | Open places with dishes that fit the filters, diet and allergies |
@@ -49,6 +52,25 @@ Endpoint `/mcp`, Streamable HTTP, header `Authorization: Bearer <token>`.
 | `preview_order` | Returns a `confirmation_id`, valid for 10 minutes |
 | `place_order` | Needs that id. Above ₹2,000 it returns a second id and must be confirmed again |
 | `track_order`, `cancel_order` | Live status; cancel before cooking starts |
+
+## REST API
+
+Send `Authorization: Bearer <token>` or use the login cookie. Errors look like `{"error": "CODE", "message": "..."}`.
+
+| Method and path | What it does |
+|---|---|
+| `POST /api/eval/token` | Fresh test user and token. Accepts the profile directly or inside `"profile"` |
+| `POST /api/auth/signup`, `/login`, `/logout` | Accounts |
+| `GET, PATCH /api/me` | Profile: name, address, city, diet, allergens, budget |
+| `POST /api/mcp-token` | Personal token for an outside assistant |
+| `GET /api/restaurants` | Filters: `query`, `cuisine`, `veg`, `max_price`, `min_rating`, `max_eta_minutes`, `sort_by`, `limit` |
+| `GET /api/restaurants/{id}/menu` | Menu with blocked reasons |
+| `GET, POST /api/cart` | View; add or set `dish_id`, `quantity`, `mode` |
+| `POST /api/orders/preview` | Returns `confirmation_id` |
+| `GET, POST /api/orders` | List; place with `confirmation_id` |
+| `GET /api/orders/{id}`, `POST .../cancel`, `GET .../events` | Track, cancel, live updates (SSE) |
+| `POST /api/chat` | Genie, streamed (SSE) |
+| `GET /health`, `GET /ready` | Process check; database and AI check |
 
 ## Evals
 
@@ -121,4 +143,5 @@ How to read this:
   without asking although the tool told it to ask. Both are now stopped in code, with tests.
 - Found in the first live check: a pasted key ended in a line break, and the error message wrote the key to the private logs. Settings
   are now trimmed, and errors mask the key.
-- TODO: add what you changed, checked and decided yourself.
+- Siddharth ran the app, the evals and the live setup, tested the chat by hand, and chose to keep this stack over a
+  React and FastAPI plan.

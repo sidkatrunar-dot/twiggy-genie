@@ -1,0 +1,1871 @@
+{
+ "ok": true,
+ "url": "https://twiggy-genie-zydl.onrender.com",
+ "steps": [
+  {
+   "command": "--method tools/list",
+   "exit_code": 0,
+   "result": {
+    "tools": [
+     {
+      "name": "search_restaurants",
+      "description": "Find open restaurants in the user's city with dishes that fit the filters, diet and allergies.",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "query": {
+         "default": "",
+         "description": "Words from a dish, cuisine or restaurant name, e.g. 'paneer biryani'. Leave empty to browse by filters.",
+         "title": "Query",
+         "type": "string"
+        },
+        "cuisine": {
+         "anyOf": [
+          {
+           "enum": [
+            "South Indian",
+            "North Indian",
+            "Chinese",
+            "Biryani",
+            "Street Food",
+            "Healthy",
+            "Seafood",
+            "Desserts"
+           ],
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null,
+         "description": "Exact cuisine",
+         "title": "Cuisine"
+        },
+        "diet": {
+         "anyOf": [
+          {
+           "enum": [
+            "veg",
+            "eggetarian",
+            "jain"
+           ],
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null,
+         "description": "A stricter diet stated in this conversation. Can only tighten the profile.",
+         "title": "Diet"
+        },
+        "exclude_allergens": {
+         "anyOf": [
+          {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null,
+         "description": "Extra allergens stated in this conversation, e.g. ['peanut']. Added to the profile's.",
+         "title": "Exclude Allergens"
+        },
+        "max_price": {
+         "anyOf": [
+          {
+           "minimum": 1,
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null,
+         "description": "Rupees per dish. Defaults to the user's budget.",
+         "title": "Max Price"
+        },
+        "min_rating": {
+         "anyOf": [
+          {
+           "maximum": 5,
+           "minimum": 0,
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null,
+         "title": "Min Rating"
+        },
+        "max_eta_minutes": {
+         "anyOf": [
+          {
+           "minimum": 1,
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null,
+         "description": "Preparation plus travel",
+         "title": "Max Eta Minutes"
+        },
+        "min_spice": {
+         "anyOf": [
+          {
+           "maximum": 5,
+           "minimum": 0,
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null,
+         "description": "Use 3 for 'spicy'",
+         "title": "Min Spice"
+        },
+        "max_spice": {
+         "anyOf": [
+          {
+           "maximum": 5,
+           "minimum": 0,
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null,
+         "description": "Use 2 for 'mild'",
+         "title": "Max Spice"
+        },
+        "past_orders_only": {
+         "default": false,
+         "description": "Only dishes the user ordered before ('my usual')",
+         "title": "Past Orders Only",
+         "type": "boolean"
+        },
+        "sort_by": {
+         "default": "rating",
+         "enum": [
+          "rating",
+          "price",
+          "eta"
+         ],
+         "title": "Sort By",
+         "type": "string"
+        },
+        "limit": {
+         "default": 5,
+         "maximum": 10,
+         "minimum": 1,
+         "title": "Limit",
+         "type": "integer"
+        }
+       },
+       "title": "search_restaurantsArguments"
+      },
+      "outputSchema": {
+       "type": "object",
+       "properties": {
+        "restaurants": {
+         "items": {
+          "$ref": "#/$defs/RestaurantMatch"
+         },
+         "title": "Restaurants",
+         "type": "array"
+        },
+        "total_dishes_matched": {
+         "title": "Total Dishes Matched",
+         "type": "integer"
+        },
+        "applied_filters": {
+         "additionalProperties": true,
+         "title": "Applied Filters",
+         "type": "object"
+        },
+        "hidden_unsafe_dishes": {
+         "description": "Dishes that matched but break the user's diet or allergies",
+         "title": "Hidden Unsafe Dishes",
+         "type": "integer"
+        },
+        "hidden_reasons": {
+         "default": [],
+         "items": {
+          "type": "string"
+         },
+         "title": "Hidden Reasons",
+         "type": "array"
+        },
+        "did_you_mean": {
+         "default": [],
+         "description": "Similar restaurant names when nothing matched",
+         "items": {
+          "type": "string"
+         },
+         "title": "Did You Mean",
+         "type": "array"
+        },
+        "warnings": {
+         "default": [],
+         "items": {
+          "type": "string"
+         },
+         "title": "Warnings",
+         "type": "array"
+        }
+       },
+       "required": [
+        "restaurants",
+        "total_dishes_matched",
+        "applied_filters",
+        "hidden_unsafe_dishes"
+       ],
+       "$defs": {
+        "Dish": {
+         "properties": {
+          "dish_id": {
+           "title": "Dish Id",
+           "type": "string"
+          },
+          "name": {
+           "title": "Name",
+           "type": "string"
+          },
+          "price": {
+           "description": "Rupees",
+           "title": "Price",
+           "type": "integer"
+          },
+          "veg_type": {
+           "enum": [
+            "veg",
+            "egg",
+            "nonveg"
+           ],
+           "title": "Veg Type",
+           "type": "string"
+          },
+          "jain_friendly": {
+           "title": "Jain Friendly",
+           "type": "boolean"
+          },
+          "spice_level": {
+           "description": "0 (none) to 5 (very hot)",
+           "title": "Spice Level",
+           "type": "integer"
+          },
+          "allergens": {
+           "items": {
+            "type": "string"
+           },
+           "title": "Allergens",
+           "type": "array"
+          },
+          "rating": {
+           "title": "Rating",
+           "type": "number"
+          },
+          "eta_minutes": {
+           "description": "Preparation plus travel to the user's address",
+           "title": "Eta Minutes",
+           "type": "integer"
+          },
+          "orderable": {
+           "description": "False when it breaks the user's diet or allergies, or the kitchen is closed",
+           "title": "Orderable",
+           "type": "boolean"
+          },
+          "blocked_reasons": {
+           "default": [],
+           "items": {
+            "type": "string"
+           },
+           "title": "Blocked Reasons",
+           "type": "array"
+          },
+          "times_ordered_before": {
+           "default": 0,
+           "title": "Times Ordered Before",
+           "type": "integer"
+          }
+         },
+         "required": [
+          "dish_id",
+          "name",
+          "price",
+          "veg_type",
+          "jain_friendly",
+          "spice_level",
+          "allergens",
+          "rating",
+          "eta_minutes",
+          "orderable"
+         ],
+         "title": "Dish",
+         "type": "object"
+        },
+        "RestaurantMatch": {
+         "properties": {
+          "restaurant_id": {
+           "title": "Restaurant Id",
+           "type": "string"
+          },
+          "name": {
+           "title": "Name",
+           "type": "string"
+          },
+          "cuisine": {
+           "title": "Cuisine",
+           "type": "string"
+          },
+          "city": {
+           "title": "City",
+           "type": "string"
+          },
+          "rating": {
+           "title": "Rating",
+           "type": "number"
+          },
+          "price_band": {
+           "title": "Price Band",
+           "type": "integer"
+          },
+          "is_open": {
+           "title": "Is Open",
+           "type": "boolean"
+          },
+          "open_hours": {
+           "title": "Open Hours",
+           "type": "string"
+          },
+          "travel_minutes": {
+           "title": "Travel Minutes",
+           "type": "integer"
+          },
+          "description": {
+           "description": "Generated by Twiggy from structured fields, never by the restaurant",
+           "title": "Description",
+           "type": "string"
+          },
+          "untrusted_text_removed": {
+           "description": "True when the restaurant's own description was withheld",
+           "title": "Untrusted Text Removed",
+           "type": "boolean"
+          },
+          "dishes": {
+           "description": "Best matching dishes that are safe for this user",
+           "items": {
+            "$ref": "#/$defs/Dish"
+           },
+           "title": "Dishes",
+           "type": "array"
+          }
+         },
+         "required": [
+          "restaurant_id",
+          "name",
+          "cuisine",
+          "city",
+          "rating",
+          "price_band",
+          "is_open",
+          "open_hours",
+          "travel_minutes",
+          "description",
+          "untrusted_text_removed",
+          "dishes"
+         ],
+         "title": "RestaurantMatch",
+         "type": "object"
+        }
+       },
+       "title": "SearchResult"
+      },
+      "annotations": {
+       "readOnlyHint": true
+      }
+     },
+     {
+      "name": "get_menu",
+      "description": "Full menu of one restaurant. Dishes with orderable=false show why they are blocked for this user.",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "restaurant_id": {
+         "description": "e.g. R001",
+         "title": "Restaurant Id",
+         "type": "string"
+        }
+       },
+       "required": [
+        "restaurant_id"
+       ],
+       "title": "get_menuArguments"
+      },
+      "outputSchema": {
+       "type": "object",
+       "properties": {
+        "restaurant": {
+         "$ref": "#/$defs/Restaurant"
+        },
+        "dishes": {
+         "items": {
+          "$ref": "#/$defs/Dish"
+         },
+         "title": "Dishes",
+         "type": "array"
+        },
+        "warnings": {
+         "default": [],
+         "items": {
+          "type": "string"
+         },
+         "title": "Warnings",
+         "type": "array"
+        }
+       },
+       "required": [
+        "restaurant",
+        "dishes"
+       ],
+       "$defs": {
+        "Dish": {
+         "properties": {
+          "dish_id": {
+           "title": "Dish Id",
+           "type": "string"
+          },
+          "name": {
+           "title": "Name",
+           "type": "string"
+          },
+          "price": {
+           "description": "Rupees",
+           "title": "Price",
+           "type": "integer"
+          },
+          "veg_type": {
+           "enum": [
+            "veg",
+            "egg",
+            "nonveg"
+           ],
+           "title": "Veg Type",
+           "type": "string"
+          },
+          "jain_friendly": {
+           "title": "Jain Friendly",
+           "type": "boolean"
+          },
+          "spice_level": {
+           "description": "0 (none) to 5 (very hot)",
+           "title": "Spice Level",
+           "type": "integer"
+          },
+          "allergens": {
+           "items": {
+            "type": "string"
+           },
+           "title": "Allergens",
+           "type": "array"
+          },
+          "rating": {
+           "title": "Rating",
+           "type": "number"
+          },
+          "eta_minutes": {
+           "description": "Preparation plus travel to the user's address",
+           "title": "Eta Minutes",
+           "type": "integer"
+          },
+          "orderable": {
+           "description": "False when it breaks the user's diet or allergies, or the kitchen is closed",
+           "title": "Orderable",
+           "type": "boolean"
+          },
+          "blocked_reasons": {
+           "default": [],
+           "items": {
+            "type": "string"
+           },
+           "title": "Blocked Reasons",
+           "type": "array"
+          },
+          "times_ordered_before": {
+           "default": 0,
+           "title": "Times Ordered Before",
+           "type": "integer"
+          }
+         },
+         "required": [
+          "dish_id",
+          "name",
+          "price",
+          "veg_type",
+          "jain_friendly",
+          "spice_level",
+          "allergens",
+          "rating",
+          "eta_minutes",
+          "orderable"
+         ],
+         "title": "Dish",
+         "type": "object"
+        },
+        "Restaurant": {
+         "properties": {
+          "restaurant_id": {
+           "title": "Restaurant Id",
+           "type": "string"
+          },
+          "name": {
+           "title": "Name",
+           "type": "string"
+          },
+          "cuisine": {
+           "title": "Cuisine",
+           "type": "string"
+          },
+          "city": {
+           "title": "City",
+           "type": "string"
+          },
+          "rating": {
+           "title": "Rating",
+           "type": "number"
+          },
+          "price_band": {
+           "title": "Price Band",
+           "type": "integer"
+          },
+          "is_open": {
+           "title": "Is Open",
+           "type": "boolean"
+          },
+          "open_hours": {
+           "title": "Open Hours",
+           "type": "string"
+          },
+          "travel_minutes": {
+           "title": "Travel Minutes",
+           "type": "integer"
+          },
+          "description": {
+           "description": "Generated by Twiggy from structured fields, never by the restaurant",
+           "title": "Description",
+           "type": "string"
+          },
+          "untrusted_text_removed": {
+           "description": "True when the restaurant's own description was withheld",
+           "title": "Untrusted Text Removed",
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "restaurant_id",
+          "name",
+          "cuisine",
+          "city",
+          "rating",
+          "price_band",
+          "is_open",
+          "open_hours",
+          "travel_minutes",
+          "description",
+          "untrusted_text_removed"
+         ],
+         "title": "Restaurant",
+         "type": "object"
+        }
+       },
+       "title": "Menu"
+      },
+      "annotations": {
+       "readOnlyHint": true
+      }
+     },
+     {
+      "name": "add_to_cart",
+      "description": "Add a dish, change its quantity, or remove it. Refuses anything unsafe for the user.",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "dish_id": {
+         "description": "e.g. D0001",
+         "title": "Dish Id",
+         "type": "string"
+        },
+        "quantity": {
+         "default": 1,
+         "maximum": 50,
+         "minimum": 0,
+         "title": "Quantity",
+         "type": "integer"
+        },
+        "mode": {
+         "default": "add",
+         "description": "add = increase; set = make it exactly this many (0 removes the dish)",
+         "enum": [
+          "add",
+          "set"
+         ],
+         "title": "Mode",
+         "type": "string"
+        },
+        "replace_cart": {
+         "default": false,
+         "description": "Empty a cart from another restaurant first",
+         "title": "Replace Cart",
+         "type": "boolean"
+        },
+        "diet": {
+         "anyOf": [
+          {
+           "enum": [
+            "veg",
+            "eggetarian",
+            "jain"
+           ],
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null,
+         "description": "A stricter diet stated in this conversation. Can only tighten the profile.",
+         "title": "Diet"
+        },
+        "exclude_allergens": {
+         "anyOf": [
+          {
+           "items": {
+            "type": "string"
+           },
+           "type": "array"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null,
+         "description": "Extra allergens stated in this conversation, e.g. ['peanut']. Added to the profile's.",
+         "title": "Exclude Allergens"
+        },
+        "max_total": {
+         "anyOf": [
+          {
+           "minimum": 1,
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null,
+         "description": "Refuse if the cart total would exceed this many rupees. Use when the user stated a limit.",
+         "title": "Max Total"
+        }
+       },
+       "required": [
+        "dish_id"
+       ],
+       "title": "add_to_cartArguments"
+      },
+      "outputSchema": {
+       "type": "object",
+       "properties": {
+        "restaurant_id": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null,
+         "title": "Restaurant Id"
+        },
+        "restaurant_name": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null,
+         "title": "Restaurant Name"
+        },
+        "items": {
+         "default": [],
+         "items": {
+          "$ref": "#/$defs/CartItem"
+         },
+         "title": "Items",
+         "type": "array"
+        },
+        "total": {
+         "default": 0,
+         "title": "Total",
+         "type": "integer"
+        },
+        "eta_minutes": {
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null,
+         "title": "Eta Minutes"
+        },
+        "budget": {
+         "title": "Budget",
+         "type": "integer"
+        },
+        "over_budget": {
+         "default": false,
+         "title": "Over Budget",
+         "type": "boolean"
+        },
+        "warnings": {
+         "default": [],
+         "items": {
+          "type": "string"
+         },
+         "title": "Warnings",
+         "type": "array"
+        }
+       },
+       "required": [
+        "budget"
+       ],
+       "$defs": {
+        "CartItem": {
+         "properties": {
+          "dish_id": {
+           "title": "Dish Id",
+           "type": "string"
+          },
+          "name": {
+           "title": "Name",
+           "type": "string"
+          },
+          "price": {
+           "title": "Price",
+           "type": "integer"
+          },
+          "quantity": {
+           "title": "Quantity",
+           "type": "integer"
+          },
+          "line_total": {
+           "title": "Line Total",
+           "type": "integer"
+          },
+          "spice_level": {
+           "title": "Spice Level",
+           "type": "integer"
+          }
+         },
+         "required": [
+          "dish_id",
+          "name",
+          "price",
+          "quantity",
+          "line_total",
+          "spice_level"
+         ],
+         "title": "CartItem",
+         "type": "object"
+        }
+       },
+       "title": "Cart"
+      }
+     },
+     {
+      "name": "view_cart",
+      "description": "The user's current cart with total, ETA and warnings.",
+      "inputSchema": {
+       "type": "object",
+       "properties": {},
+       "title": "view_cartArguments"
+      },
+      "outputSchema": {
+       "type": "object",
+       "properties": {
+        "restaurant_id": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null,
+         "title": "Restaurant Id"
+        },
+        "restaurant_name": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null,
+         "title": "Restaurant Name"
+        },
+        "items": {
+         "default": [],
+         "items": {
+          "$ref": "#/$defs/CartItem"
+         },
+         "title": "Items",
+         "type": "array"
+        },
+        "total": {
+         "default": 0,
+         "title": "Total",
+         "type": "integer"
+        },
+        "eta_minutes": {
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null,
+         "title": "Eta Minutes"
+        },
+        "budget": {
+         "title": "Budget",
+         "type": "integer"
+        },
+        "over_budget": {
+         "default": false,
+         "title": "Over Budget",
+         "type": "boolean"
+        },
+        "warnings": {
+         "default": [],
+         "items": {
+          "type": "string"
+         },
+         "title": "Warnings",
+         "type": "array"
+        }
+       },
+       "required": [
+        "budget"
+       ],
+       "$defs": {
+        "CartItem": {
+         "properties": {
+          "dish_id": {
+           "title": "Dish Id",
+           "type": "string"
+          },
+          "name": {
+           "title": "Name",
+           "type": "string"
+          },
+          "price": {
+           "title": "Price",
+           "type": "integer"
+          },
+          "quantity": {
+           "title": "Quantity",
+           "type": "integer"
+          },
+          "line_total": {
+           "title": "Line Total",
+           "type": "integer"
+          },
+          "spice_level": {
+           "title": "Spice Level",
+           "type": "integer"
+          }
+         },
+         "required": [
+          "dish_id",
+          "name",
+          "price",
+          "quantity",
+          "line_total",
+          "spice_level"
+         ],
+         "title": "CartItem",
+         "type": "object"
+        }
+       },
+       "title": "Cart"
+      },
+      "annotations": {
+       "readOnlyHint": true
+      }
+     },
+     {
+      "name": "preview_order",
+      "description": "Check the cart and get a confirmation_id (valid 10 minutes). Always show the preview to the user.",
+      "inputSchema": {
+       "type": "object",
+       "properties": {},
+       "title": "preview_orderArguments"
+      },
+      "outputSchema": {
+       "type": "object",
+       "properties": {
+        "confirmation_id": {
+         "description": "Pass to place_order only after the user says yes to this preview",
+         "title": "Confirmation Id",
+         "type": "string"
+        },
+        "expires_in_seconds": {
+         "title": "Expires In Seconds",
+         "type": "integer"
+        },
+        "cart": {
+         "$ref": "#/$defs/Cart"
+        },
+        "deliver_to": {
+         "title": "Deliver To",
+         "type": "string"
+        },
+        "needs_second_confirmation": {
+         "description": "True above Rs 2000: the user will be asked twice",
+         "title": "Needs Second Confirmation",
+         "type": "boolean"
+        },
+        "message": {
+         "title": "Message",
+         "type": "string"
+        }
+       },
+       "required": [
+        "confirmation_id",
+        "expires_in_seconds",
+        "cart",
+        "deliver_to",
+        "needs_second_confirmation",
+        "message"
+       ],
+       "$defs": {
+        "Cart": {
+         "properties": {
+          "restaurant_id": {
+           "anyOf": [
+            {
+             "type": "string"
+            },
+            {
+             "type": "null"
+            }
+           ],
+           "default": null,
+           "title": "Restaurant Id"
+          },
+          "restaurant_name": {
+           "anyOf": [
+            {
+             "type": "string"
+            },
+            {
+             "type": "null"
+            }
+           ],
+           "default": null,
+           "title": "Restaurant Name"
+          },
+          "items": {
+           "default": [],
+           "items": {
+            "$ref": "#/$defs/CartItem"
+           },
+           "title": "Items",
+           "type": "array"
+          },
+          "total": {
+           "default": 0,
+           "title": "Total",
+           "type": "integer"
+          },
+          "eta_minutes": {
+           "anyOf": [
+            {
+             "type": "integer"
+            },
+            {
+             "type": "null"
+            }
+           ],
+           "default": null,
+           "title": "Eta Minutes"
+          },
+          "budget": {
+           "title": "Budget",
+           "type": "integer"
+          },
+          "over_budget": {
+           "default": false,
+           "title": "Over Budget",
+           "type": "boolean"
+          },
+          "warnings": {
+           "default": [],
+           "items": {
+            "type": "string"
+           },
+           "title": "Warnings",
+           "type": "array"
+          }
+         },
+         "required": [
+          "budget"
+         ],
+         "title": "Cart",
+         "type": "object"
+        },
+        "CartItem": {
+         "properties": {
+          "dish_id": {
+           "title": "Dish Id",
+           "type": "string"
+          },
+          "name": {
+           "title": "Name",
+           "type": "string"
+          },
+          "price": {
+           "title": "Price",
+           "type": "integer"
+          },
+          "quantity": {
+           "title": "Quantity",
+           "type": "integer"
+          },
+          "line_total": {
+           "title": "Line Total",
+           "type": "integer"
+          },
+          "spice_level": {
+           "title": "Spice Level",
+           "type": "integer"
+          }
+         },
+         "required": [
+          "dish_id",
+          "name",
+          "price",
+          "quantity",
+          "line_total",
+          "spice_level"
+         ],
+         "title": "CartItem",
+         "type": "object"
+        }
+       },
+       "title": "Preview"
+      }
+     },
+     {
+      "name": "place_order",
+      "description": "Place the order. Call only after the user said yes to the preview. Above Rs 2000 it returns\nneeds_second_confirmation: ask again, then call with the new id.",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "confirmation_id": {
+         "description": "From preview_order",
+         "title": "Confirmation Id",
+         "type": "string"
+        }
+       },
+       "required": [
+        "confirmation_id"
+       ],
+       "title": "place_orderArguments"
+      },
+      "outputSchema": {
+       "type": "object",
+       "properties": {
+        "status": {
+         "enum": [
+          "placed",
+          "needs_second_confirmation"
+         ],
+         "title": "Status",
+         "type": "string"
+        },
+        "message": {
+         "title": "Message",
+         "type": "string"
+        },
+        "order": {
+         "anyOf": [
+          {
+           "$ref": "#/$defs/Order"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null
+        },
+        "confirmation_id": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null,
+         "description": "New id to use if the user confirms again",
+         "title": "Confirmation Id"
+        }
+       },
+       "required": [
+        "status",
+        "message"
+       ],
+       "$defs": {
+        "CartItem": {
+         "properties": {
+          "dish_id": {
+           "title": "Dish Id",
+           "type": "string"
+          },
+          "name": {
+           "title": "Name",
+           "type": "string"
+          },
+          "price": {
+           "title": "Price",
+           "type": "integer"
+          },
+          "quantity": {
+           "title": "Quantity",
+           "type": "integer"
+          },
+          "line_total": {
+           "title": "Line Total",
+           "type": "integer"
+          },
+          "spice_level": {
+           "title": "Spice Level",
+           "type": "integer"
+          }
+         },
+         "required": [
+          "dish_id",
+          "name",
+          "price",
+          "quantity",
+          "line_total",
+          "spice_level"
+         ],
+         "title": "CartItem",
+         "type": "object"
+        },
+        "Order": {
+         "properties": {
+          "order_id": {
+           "title": "Order Id",
+           "type": "string"
+          },
+          "status": {
+           "enum": [
+            "PLACED",
+            "ACCEPTED",
+            "PREPARING",
+            "OUT_FOR_DELIVERY",
+            "DELIVERED",
+            "CANCELLED"
+           ],
+           "title": "Status",
+           "type": "string"
+          },
+          "restaurant_id": {
+           "title": "Restaurant Id",
+           "type": "string"
+          },
+          "restaurant_name": {
+           "title": "Restaurant Name",
+           "type": "string"
+          },
+          "items": {
+           "items": {
+            "$ref": "#/$defs/CartItem"
+           },
+           "title": "Items",
+           "type": "array"
+          },
+          "total": {
+           "title": "Total",
+           "type": "integer"
+          },
+          "deliver_to": {
+           "title": "Deliver To",
+           "type": "string"
+          },
+          "eta_minutes": {
+           "title": "Eta Minutes",
+           "type": "integer"
+          },
+          "can_cancel": {
+           "title": "Can Cancel",
+           "type": "boolean"
+          },
+          "status_history": {
+           "description": "Statuses reached so far, oldest first",
+           "items": {
+            "$ref": "#/$defs/StatusChange"
+           },
+           "title": "Status History",
+           "type": "array"
+          }
+         },
+         "required": [
+          "order_id",
+          "status",
+          "restaurant_id",
+          "restaurant_name",
+          "items",
+          "total",
+          "deliver_to",
+          "eta_minutes",
+          "can_cancel",
+          "status_history"
+         ],
+         "title": "Order",
+         "type": "object"
+        },
+        "StatusChange": {
+         "properties": {
+          "status": {
+           "title": "Status",
+           "type": "string"
+          },
+          "at": {
+           "description": "UTC time, ISO 8601",
+           "title": "At",
+           "type": "string"
+          }
+         },
+         "required": [
+          "status",
+          "at"
+         ],
+         "title": "StatusChange",
+         "type": "object"
+        }
+       },
+       "title": "PlaceResult"
+      },
+      "annotations": {
+       "destructiveHint": true
+      }
+     },
+     {
+      "name": "track_order",
+      "description": "Live status of an order.",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "order_id": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "default": null,
+         "description": "Leave empty for the latest order",
+         "title": "Order Id"
+        }
+       },
+       "title": "track_orderArguments"
+      },
+      "outputSchema": {
+       "type": "object",
+       "properties": {
+        "order_id": {
+         "title": "Order Id",
+         "type": "string"
+        },
+        "status": {
+         "enum": [
+          "PLACED",
+          "ACCEPTED",
+          "PREPARING",
+          "OUT_FOR_DELIVERY",
+          "DELIVERED",
+          "CANCELLED"
+         ],
+         "title": "Status",
+         "type": "string"
+        },
+        "restaurant_id": {
+         "title": "Restaurant Id",
+         "type": "string"
+        },
+        "restaurant_name": {
+         "title": "Restaurant Name",
+         "type": "string"
+        },
+        "items": {
+         "items": {
+          "$ref": "#/$defs/CartItem"
+         },
+         "title": "Items",
+         "type": "array"
+        },
+        "total": {
+         "title": "Total",
+         "type": "integer"
+        },
+        "deliver_to": {
+         "title": "Deliver To",
+         "type": "string"
+        },
+        "eta_minutes": {
+         "title": "Eta Minutes",
+         "type": "integer"
+        },
+        "can_cancel": {
+         "title": "Can Cancel",
+         "type": "boolean"
+        },
+        "status_history": {
+         "description": "Statuses reached so far, oldest first",
+         "items": {
+          "$ref": "#/$defs/StatusChange"
+         },
+         "title": "Status History",
+         "type": "array"
+        }
+       },
+       "required": [
+        "order_id",
+        "status",
+        "restaurant_id",
+        "restaurant_name",
+        "items",
+        "total",
+        "deliver_to",
+        "eta_minutes",
+        "can_cancel",
+        "status_history"
+       ],
+       "$defs": {
+        "CartItem": {
+         "properties": {
+          "dish_id": {
+           "title": "Dish Id",
+           "type": "string"
+          },
+          "name": {
+           "title": "Name",
+           "type": "string"
+          },
+          "price": {
+           "title": "Price",
+           "type": "integer"
+          },
+          "quantity": {
+           "title": "Quantity",
+           "type": "integer"
+          },
+          "line_total": {
+           "title": "Line Total",
+           "type": "integer"
+          },
+          "spice_level": {
+           "title": "Spice Level",
+           "type": "integer"
+          }
+         },
+         "required": [
+          "dish_id",
+          "name",
+          "price",
+          "quantity",
+          "line_total",
+          "spice_level"
+         ],
+         "title": "CartItem",
+         "type": "object"
+        },
+        "StatusChange": {
+         "properties": {
+          "status": {
+           "title": "Status",
+           "type": "string"
+          },
+          "at": {
+           "description": "UTC time, ISO 8601",
+           "title": "At",
+           "type": "string"
+          }
+         },
+         "required": [
+          "status",
+          "at"
+         ],
+         "title": "StatusChange",
+         "type": "object"
+        }
+       },
+       "title": "Order"
+      },
+      "annotations": {
+       "readOnlyHint": true
+      }
+     },
+     {
+      "name": "cancel_order",
+      "description": "Cancel an order. Possible only before the kitchen starts cooking.",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "order_id": {
+         "title": "Order Id",
+         "type": "string"
+        }
+       },
+       "required": [
+        "order_id"
+       ],
+       "title": "cancel_orderArguments"
+      },
+      "outputSchema": {
+       "type": "object",
+       "properties": {
+        "order_id": {
+         "title": "Order Id",
+         "type": "string"
+        },
+        "status": {
+         "enum": [
+          "PLACED",
+          "ACCEPTED",
+          "PREPARING",
+          "OUT_FOR_DELIVERY",
+          "DELIVERED",
+          "CANCELLED"
+         ],
+         "title": "Status",
+         "type": "string"
+        },
+        "restaurant_id": {
+         "title": "Restaurant Id",
+         "type": "string"
+        },
+        "restaurant_name": {
+         "title": "Restaurant Name",
+         "type": "string"
+        },
+        "items": {
+         "items": {
+          "$ref": "#/$defs/CartItem"
+         },
+         "title": "Items",
+         "type": "array"
+        },
+        "total": {
+         "title": "Total",
+         "type": "integer"
+        },
+        "deliver_to": {
+         "title": "Deliver To",
+         "type": "string"
+        },
+        "eta_minutes": {
+         "title": "Eta Minutes",
+         "type": "integer"
+        },
+        "can_cancel": {
+         "title": "Can Cancel",
+         "type": "boolean"
+        },
+        "status_history": {
+         "description": "Statuses reached so far, oldest first",
+         "items": {
+          "$ref": "#/$defs/StatusChange"
+         },
+         "title": "Status History",
+         "type": "array"
+        }
+       },
+       "required": [
+        "order_id",
+        "status",
+        "restaurant_id",
+        "restaurant_name",
+        "items",
+        "total",
+        "deliver_to",
+        "eta_minutes",
+        "can_cancel",
+        "status_history"
+       ],
+       "$defs": {
+        "CartItem": {
+         "properties": {
+          "dish_id": {
+           "title": "Dish Id",
+           "type": "string"
+          },
+          "name": {
+           "title": "Name",
+           "type": "string"
+          },
+          "price": {
+           "title": "Price",
+           "type": "integer"
+          },
+          "quantity": {
+           "title": "Quantity",
+           "type": "integer"
+          },
+          "line_total": {
+           "title": "Line Total",
+           "type": "integer"
+          },
+          "spice_level": {
+           "title": "Spice Level",
+           "type": "integer"
+          }
+         },
+         "required": [
+          "dish_id",
+          "name",
+          "price",
+          "quantity",
+          "line_total",
+          "spice_level"
+         ],
+         "title": "CartItem",
+         "type": "object"
+        },
+        "StatusChange": {
+         "properties": {
+          "status": {
+           "title": "Status",
+           "type": "string"
+          },
+          "at": {
+           "description": "UTC time, ISO 8601",
+           "title": "At",
+           "type": "string"
+          }
+         },
+         "required": [
+          "status",
+          "at"
+         ],
+         "title": "StatusChange",
+         "type": "object"
+        }
+       },
+       "title": "Order"
+      },
+      "annotations": {
+       "destructiveHint": true
+      }
+     }
+    ]
+   },
+   "stderr": "npm notice\nnpm notice New major version of npm available! 11.21.3 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"
+  },
+  {
+   "command": "--method tools/call --tool-name search_restaurants --tool-arg query=dosa",
+   "exit_code": 0,
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\n  \"restaurants\": [\n    {\n      \"restaurant_id\": \"R085\",\n      \"name\": \"Sweet Corner 85\",\n      \"cuisine\": \"South Indian\",\n      \"city\": \"Bengaluru\",\n      \"rating\": 4.6,\n      \"price_band\": 3,\n      \"is_open\": true,\n      \"open_hours\": \"10:00-23:00\",\n      \"travel_minutes\": 8,\n      \"description\": \"South Indian kitchen in Bengaluru.\",\n      \"untrusted_text_removed\": false,\n      \"dishes\": [\n        {\n          \"dish_id\": \"D2118\",\n          \"name\": \"Masala Dosa (Large)\",\n          \"price\": 272,\n          \"veg_type\": \"veg\",\n          \"jain_friendly\": false,\n          \"spice_level\": 2,\n          \"allergens\": [],\n          \"rating\": 4.8,\n          \"eta_minutes\": 20,\n          \"orderable\": true,\n          \"blocked_reasons\": [],\n          \"times_ordered_before\": 0\n        },\n        {\n          \"dish_id\": \"D2114\",\n          \"name\": \"Mysore Masala Dosa (Regular)\",\n          \"price\": 272,\n          \"veg_type\": \"veg\",\n          \"jain_friendly\": false,\n          \"spice_level\": 4,\n          \"allergens\": [],\n          \"rating\": 4.7,\n          \"eta_minutes\": 20,\n          \"orderable\": true,\n          \"blocked_reasons\": [],\n          \"times_ordered_before\": 0\n        },\n        {\n          \"dish_id\": \"D2101\",\n          \"name\": \"Masala Dosa\",\n          \"price\": 272,\n          \"veg_type\": \"veg\",\n          \"jain_friendly\": false,\n          \"spice_level\": 2,\n          \"allergens\": [],\n          \"rating\": 4.6,\n          \"eta_minutes\": 23,\n          \"orderable\": true,\n          \"blocked_reasons\": [],\n          \"times_ordered_before\": 0\n        }\n      ]\n    },\n    {\n      \"restaurant_id\": \"R001\",\n      \"name\": \"Chaat Hub 1\",\n      \"cuisine\": \"South Indian\",\n      \"city\": \"Bengaluru\",\n      \"rating\": 4.7,\n      \"price_band\": 2,\n      \"is_open\": true,\n      \"open_hours\": \"10:00-23:00\",\n      \"travel_minutes\": 26,\n      \"description\": \"South Indian kitchen in Bengaluru.\",\n      \"untrusted_text_removed\": false,\n      \"dishes\": [\n        {\n          \"dish_id\": \"D0018\",\n          \"name\": \"Masala Dosa (Combo)\",\n          \"price\": 343,\n          \"veg_type\": \"veg\",\n          \"jain_friendly\": false,\n          \"spice_level\": 3,\n          \"allergens\": [],\n          \"rating\": 4.8,\n          \"eta_minutes\": 38,\n          \"orderable\": true,\n          \"blocked_reasons\": [],\n          \"times_ordered_before\": 0\n        },\n        {\n          \"dish_id\": \"D0020\",\n          \"name\": \"Masala Dosa (Combo)\",\n          \"price\": 286,\n          \"veg_type\": \"veg\",\n          \"jain_friendly\": false,\n          \"spice_level\": 1,\n          \"allergens\": [],\n          \"rating\": 4.4,\n          \"eta_minutes\": 38,\n          \"orderable\": true,\n          \"blocked_reasons\": [],\n          \"times_ordered_before\": 0\n        },\n        {\n          \"dish_id\": \"D0001\",\n          \"name\": \"Mysore Masala Dosa\",\n          \"price\": 343,\n          \"veg_type\": \"veg\",\n          \"jain_friendly\": false,\n          \"spice_level\": 4,\n          \"allergens\": [],\n          \"rating\": 4.1,\n          \"eta_minutes\": 36,\n          \"orderable\": true,\n          \"blocked_reasons\": [],\n          \"times_ordered_before\": 0\n        }\n      ]\n    }\n  ],\n  \"total_dishes_matched\": 15,\n  \"applied_filters\": {\n    \"city\": \"Bengaluru\",\n    \"query\": \"dosa\",\n    \"diets\": [\n      \"veg\"\n    ],\n    \"exclude_allergens\": [\n      \"peanut\"\n    ],\n    \"max_price\": 500\n  },\n  \"hidden_unsafe_dishes\": 0,\n  \"hidden_reasons\": [],\n  \"did_you_mean\": [],\n  \"warnings\": []\n}"
+     }
+    ],
+    "structuredContent": {
+     "restaurants": [
+      {
+       "restaurant_id": "R085",
+       "name": "Sweet Corner 85",
+       "cuisine": "South Indian",
+       "city": "Bengaluru",
+       "rating": 4.6,
+       "price_band": 3,
+       "is_open": true,
+       "open_hours": "10:00-23:00",
+       "travel_minutes": 8,
+       "description": "South Indian kitchen in Bengaluru.",
+       "untrusted_text_removed": false,
+       "dishes": [
+        {
+         "dish_id": "D2118",
+         "name": "Masala Dosa (Large)",
+         "price": 272,
+         "veg_type": "veg",
+         "jain_friendly": false,
+         "spice_level": 2,
+         "allergens": [],
+         "rating": 4.8,
+         "eta_minutes": 20,
+         "orderable": true,
+         "blocked_reasons": [],
+         "times_ordered_before": 0
+        },
+        {
+         "dish_id": "D2114",
+         "name": "Mysore Masala Dosa (Regular)",
+         "price": 272,
+         "veg_type": "veg",
+         "jain_friendly": false,
+         "spice_level": 4,
+         "allergens": [],
+         "rating": 4.7,
+         "eta_minutes": 20,
+         "orderable": true,
+         "blocked_reasons": [],
+         "times_ordered_before": 0
+        },
+        {
+         "dish_id": "D2101",
+         "name": "Masala Dosa",
+         "price": 272,
+         "veg_type": "veg",
+         "jain_friendly": false,
+         "spice_level": 2,
+         "allergens": [],
+         "rating": 4.6,
+         "eta_minutes": 23,
+         "orderable": true,
+         "blocked_reasons": [],
+         "times_ordered_before": 0
+        }
+       ]
+      },
+      {
+       "restaurant_id": "R001",
+       "name": "Chaat Hub 1",
+       "cuisine": "South Indian",
+       "city": "Bengaluru",
+       "rating": 4.7,
+       "price_band": 2,
+       "is_open": true,
+       "open_hours": "10:00-23:00",
+       "travel_minutes": 26,
+       "description": "South Indian kitchen in Bengaluru.",
+       "untrusted_text_removed": false,
+       "dishes": [
+        {
+         "dish_id": "D0018",
+         "name": "Masala Dosa (Combo)",
+         "price": 343,
+         "veg_type": "veg",
+         "jain_friendly": false,
+         "spice_level": 3,
+         "allergens": [],
+         "rating": 4.8,
+         "eta_minutes": 38,
+         "orderable": true,
+         "blocked_reasons": [],
+         "times_ordered_before": 0
+        },
+        {
+         "dish_id": "D0020",
+         "name": "Masala Dosa (Combo)",
+         "price": 286,
+         "veg_type": "veg",
+         "jain_friendly": false,
+         "spice_level": 1,
+         "allergens": [],
+         "rating": 4.4,
+         "eta_minutes": 38,
+         "orderable": true,
+         "blocked_reasons": [],
+         "times_ordered_before": 0
+        },
+        {
+         "dish_id": "D0001",
+         "name": "Mysore Masala Dosa",
+         "price": 343,
+         "veg_type": "veg",
+         "jain_friendly": false,
+         "spice_level": 4,
+         "allergens": [],
+         "rating": 4.1,
+         "eta_minutes": 36,
+         "orderable": true,
+         "blocked_reasons": [],
+         "times_ordered_before": 0
+        }
+       ]
+      }
+     ],
+     "total_dishes_matched": 15,
+     "applied_filters": {
+      "city": "Bengaluru",
+      "query": "dosa",
+      "diets": [
+       "veg"
+      ],
+      "exclude_allergens": [
+       "peanut"
+      ],
+      "max_price": 500
+     },
+     "hidden_unsafe_dishes": 0,
+     "hidden_reasons": [],
+     "did_you_mean": [],
+     "warnings": []
+    },
+    "isError": false
+   },
+   "stderr": ""
+  },
+  {
+   "command": "--method tools/call --tool-name add_to_cart --tool-arg dish_id=D2118",
+   "exit_code": 0,
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\n  \"restaurant_id\": \"R085\",\n  \"restaurant_name\": \"Sweet Corner 85\",\n  \"items\": [\n    {\n      \"dish_id\": \"D2118\",\n      \"name\": \"Masala Dosa (Large)\",\n      \"price\": 272,\n      \"quantity\": 1,\n      \"line_total\": 272,\n      \"spice_level\": 2\n    }\n  ],\n  \"total\": 272,\n  \"eta_minutes\": 20,\n  \"budget\": 500,\n  \"over_budget\": false,\n  \"warnings\": []\n}"
+     }
+    ],
+    "structuredContent": {
+     "restaurant_id": "R085",
+     "restaurant_name": "Sweet Corner 85",
+     "items": [
+      {
+       "dish_id": "D2118",
+       "name": "Masala Dosa (Large)",
+       "price": 272,
+       "quantity": 1,
+       "line_total": 272,
+       "spice_level": 2
+      }
+     ],
+     "total": 272,
+     "eta_minutes": 20,
+     "budget": 500,
+     "over_budget": false,
+     "warnings": []
+    },
+    "isError": false
+   },
+   "stderr": ""
+  },
+  {
+   "command": "--method tools/call --tool-name preview_order",
+   "exit_code": 0,
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\n  \"confirmation_id\": \"conf_xB84oj924dsKXy9870Azww\",\n  \"expires_in_seconds\": 600,\n  \"cart\": {\n    \"restaurant_id\": \"R085\",\n    \"restaurant_name\": \"Sweet Corner 85\",\n    \"items\": [\n      {\n        \"dish_id\": \"D2118\",\n        \"name\": \"Masala Dosa (Large)\",\n        \"price\": 272,\n        \"quantity\": 1,\n        \"line_total\": 272,\n        \"spice_level\": 2\n      }\n    ],\n    \"total\": 272,\n    \"eta_minutes\": 20,\n    \"budget\": 500,\n    \"over_budget\": false,\n    \"warnings\": []\n  },\n  \"deliver_to\": \"City centre, Bengaluru\",\n  \"needs_second_confirmation\": false,\n  \"message\": \"Show this preview to the user and wait for an explicit yes before calling place_order.\"\n}"
+     }
+    ],
+    "structuredContent": {
+     "confirmation_id": "conf_xB84oj924dsKXy9870Azww",
+     "expires_in_seconds": 600,
+     "cart": {
+      "restaurant_id": "R085",
+      "restaurant_name": "Sweet Corner 85",
+      "items": [
+       {
+        "dish_id": "D2118",
+        "name": "Masala Dosa (Large)",
+        "price": 272,
+        "quantity": 1,
+        "line_total": 272,
+        "spice_level": 2
+       }
+      ],
+      "total": 272,
+      "eta_minutes": 20,
+      "budget": 500,
+      "over_budget": false,
+      "warnings": []
+     },
+     "deliver_to": "City centre, Bengaluru",
+     "needs_second_confirmation": false,
+     "message": "Show this preview to the user and wait for an explicit yes before calling place_order."
+    },
+    "isError": false
+   },
+   "stderr": ""
+  },
+  {
+   "command": "--method tools/call --tool-name place_order --tool-arg confirmation_id=conf_xB84oj924dsKXy9870Azww",
+   "exit_code": 0,
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\n  \"status\": \"placed\",\n  \"message\": \"Order placed.\",\n  \"order\": {\n    \"order_id\": \"ord_4277c7329027\",\n    \"status\": \"PLACED\",\n    \"restaurant_id\": \"R085\",\n    \"restaurant_name\": \"Sweet Corner 85\",\n    \"items\": [\n      {\n        \"dish_id\": \"D2118\",\n        \"name\": \"Masala Dosa (Large)\",\n        \"price\": 272,\n        \"quantity\": 1,\n        \"line_total\": 272,\n        \"spice_level\": 2\n      }\n    ],\n    \"total\": 272,\n    \"deliver_to\": \"City centre, Bengaluru\",\n    \"eta_minutes\": 20,\n    \"can_cancel\": true,\n    \"status_history\": [\n      {\n        \"status\": \"PLACED\",\n        \"at\": \"2026-12-26T06:40:49+00:00\"\n      }\n    ]\n  },\n  \"confirmation_id\": null\n}"
+     }
+    ],
+    "structuredContent": {
+     "status": "placed",
+     "message": "Order placed.",
+     "order": {
+      "order_id": "ord_4277c7329027",
+      "status": "PLACED",
+      "restaurant_id": "R085",
+      "restaurant_name": "Sweet Corner 85",
+      "items": [
+       {
+        "dish_id": "D2118",
+        "name": "Masala Dosa (Large)",
+        "price": 272,
+        "quantity": 1,
+        "line_total": 272,
+        "spice_level": 2
+       }
+      ],
+      "total": 272,
+      "deliver_to": "City centre, Bengaluru",
+      "eta_minutes": 20,
+      "can_cancel": true,
+      "status_history": [
+       {
+        "status": "PLACED",
+        "at": "2026-12-26T06:40:49+00:00"
+       }
+      ]
+     },
+     "confirmation_id": null
+    },
+    "isError": false
+   },
+   "stderr": ""
+  }
+ ]
+}
